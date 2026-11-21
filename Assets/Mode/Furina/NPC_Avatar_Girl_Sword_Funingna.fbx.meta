@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 25aadc36f32e2104ab5a4657b473ddc2
+guid: b93df1c2a4a8ee44a9220f03b9ef1227
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
@@ -8,32 +8,32 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Avatar_Default_Mat
-    second: {fileID: 2100000, guid: 3e5823f8cee217d4fbb2dee658df9adf, type: 2}
+    second: {fileID: 2100000, guid: 3e30448c156cce1488e31363d5e7836b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Avatar_Girl_Sword_Funingna_Mat_Body
-    second: {fileID: 2100000, guid: d7406b4180f2cca49b79b15e1095c8fc, type: 2}
+    second: {fileID: 2100000, guid: 77b6d5f15bd87d941b7e67da479905a2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Avatar_Girl_Sword_Funingna_Mat_Dress
-    second: {fileID: 2100000, guid: 5357504788f900b4d8a1987b87647176, type: 2}
+    second: {fileID: 2100000, guid: a9eeb72b8d796d84496543a1e9b9bb25, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Avatar_Girl_Sword_Funingna_Mat_EffectHair
-    second: {fileID: 2100000, guid: 339ec67f0ce69654caf67907f2e66415, type: 2}
+    second: {fileID: 2100000, guid: 4d1394444d8148a48ac2a5ed9cc162e6, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Avatar_Girl_Sword_Funingna_Mat_Face
-    second: {fileID: 2100000, guid: 076a9646395b42946bdbed9d8619f17d, type: 2}
+    second: {fileID: 2100000, guid: dc42d21fb3bfbd948a15a65909a336ef, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Avatar_Girl_Sword_Funingna_Mat_Hair
-    second: {fileID: 2100000, guid: 7a128648d7779ab42ab0dbe97405e94b, type: 2}
+    second: {fileID: 2100000, guid: ac10a0e5321175b468f98edddf8b52c6, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -62,10 +62,10 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages: []
-    globalScale: 100
+    globalScale: 1
     meshCompression: 0
     addColliders: 0
     useSRGBMaterialColor: 1
@@ -120,7 +120,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 100
+    globalScale: 1
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

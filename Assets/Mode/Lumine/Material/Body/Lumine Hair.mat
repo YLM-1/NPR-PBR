@@ -132,7 +132,7 @@ Material:
     - _MetallicMatmapBrightness: 1
     - _Mode: 0
     - _OcclusionStrength: 1
-    - _OutLineWidth: 0.1
+    - _OutLineWidth: 0.8
     - _Parallax: 0.02
     - _QueueOffset: 0
     - _ReceiveShadows: 1

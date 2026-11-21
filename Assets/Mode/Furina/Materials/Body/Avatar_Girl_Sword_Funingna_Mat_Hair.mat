@@ -27,11 +27,11 @@ Material:
   m_ValidKeywords:
   - _USE_Emission
   - _USE_FRESNEL
-  - _USE_LIGHTMAP_AO
   - _USE_METALLIC
   - _USE_OUTLINE
   - _USE_RAMP_SHADOW
   m_InvalidKeywords:
+  - _AUTODAYNIGHT_ON
   - _NORMALMAP
   - _USEMATERIAL2_ON
   - _USEMATERIAL3_ON
@@ -49,6 +49,7 @@ Material:
   - _USE_EMISSION
   - _USE_Emission_OR_Clip
   - _USE_LIGHT
+  - _USE_LIGHTMAP_AO
   - _USE_LIGHT_MAP_AO
   - _USE_NORMAL_MAP
   - _USE_SHADOW_RAMP
@@ -151,15 +152,17 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _Bright: 2
+    - _Bright: 0.97
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
     - _CutOff: 0
     - _Cutoff: 0.5
+    - _Dark: 0.6
     - _DayNight: 0
-    - _DayorNight: 1
+    - _DayorNight: 0
+    - _DebugView: 5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
@@ -169,28 +172,38 @@ Material:
     - _EmissionScaler: 3
     - _EnvironmentReflections: 1
     - _Flicker: 9.38
-    - _FresnelPower: 2.68
+    - _FresnelPower: 3
     - _FresnelScale: 0.83
     - _FresnelScaler: 0.629
     - _GlossMapScale: 1
     - _Glossiness: 0.21213204
     - _GlossyReflections: 1
+    - _Grey: 1.3
     - _LightScale: 8.15
     - _MaxOutlineZOffset: 0.01
     - _Metallic: 0
     - _MetallicMatcapBrightness: 1
-    - _MetallicMatmapBrightness: 1.66
+    - _MetallicMatmapBrightness: 2
     - _MetallicSpecularAttenuation: 0.2
     - _MetallicSpecularScale: 5
     - _MetallicSpecularSharpLayerOffset: 1
     - _MetallicSpecularShininess: 14
     - _Mode: 0
     - _OcclusionStrength: 1
-    - _OutLineWidth: 0.2
+    - _OutLineWidth: 0.3
     - _OutlineWidth: 1
     - _Parallax: 0.02
     - _QueueOffset: 0
+    - _RampMapRow0: 1
+    - _RampMapRow1: 4
+    - _RampMapRow2: 3
+    - _RampMapRow3: 5
+    - _RampMapRow4: 2
+    - _RampSmoothMax: 0.354
+    - _RampSmoothMin: 0.487
     - _ReceiveShadows: 1
+    - _ShadowLerpMax: 0.545
+    - _ShadowLerpMin: 0.623
     - _ShadowPosition: 0.41
     - _ShadowRampWidth: 0.77
     - _ShadowSoftness: 0.49
@@ -266,7 +279,7 @@ Material:
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _EmissionTint: {r: 1, g: 1, b: 1, a: 1}
     - _FresnelColor: {r: 1, g: 1, b: 1, a: 1}
-    - _MetallicColor: {r: 0, g: 0, b: 0, a: 1}
+    - _MetallicColor: {r: 0.5345911, g: 0.35769796, b: 0.12272052, a: 1}
     - _MetallicMatcapDarkColor: {r: 0, g: 0, b: 0, a: 1}
     - _MetallicMatcapLightColor: {r: 1, g: 0.46226406, b: 0.46226406, a: 1}
     - _MetallicMatcapShadowMultiplyColor: {r: 1, g: 1, b: 1, a: 1}
@@ -278,12 +291,18 @@ Material:
     - _NighttimeShadowColor4: {r: 1, g: 1, b: 1, a: 1}
     - _NighttimeShadowColor5: {r: 1, g: 1, b: 1, a: 1}
     - _OutLineColor: {r: 0, g: 0, b: 0, a: 1}
+    - _OutLineColor0: {r: 0, g: 0.07916374, b: 0.54088044, a: 1}
+    - _OutLineColor1: {r: 0.51572317, g: 0.24720617, b: 0, a: 1}
+    - _OutLineColor2: {r: 0, g: 0, b: 0.52201253, a: 1}
+    - _OutLineColor3: {r: 1, g: 1, b: 0, a: 1}
+    - _OutLineColor4: {r: 0.6226415, g: 0.45552564, b: 0, a: 1}
     - _OutlineColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor2: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor3: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor4: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor5: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineTint: {r: 1, g: 1, b: 1, a: 1}
+    - _ShadowColor: {r: 1, g: 1, b: 1, a: 1}
     - _SharpLitColor: {r: 1, g: 1, b: 1, a: 1}
     - _SharpShadowColor: {r: 1, g: 1, b: 1, a: 1}
     - _SoftLitColor: {r: 1, g: 1, b: 1, a: 1}

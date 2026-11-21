@@ -11,14 +11,14 @@
         _ShadowMask("Shadow Mask",2D)="white"{}
         _ShadowColor("Shadow Color",Color)=(1,0.87,0.87,1)//阴影颜色，默认肉色
 
-        [Header(Head Direction)]
-        [HideInInspector]_HeadForward("Head Forward",Vector)=(0,0,1,0)//面部前方
-        [HideInInspector]_HeadRight("Head Right",Vector)=(1,0,0,0)//面部右方
-        [HideInInspector]_HeadUp("Head Forward",Vector)=(0,1,0,0)//面部上方
-
         [Header(Face Blush)]
         _FaceBlushColor("Face Blush Color",Color)=(1,0,0,1)
         _FaceBlushStrength("Face Blush Strength",Range(0,1))=0
+
+        [Header(Face Direction)]
+        _HeadForward("Head Forward",Vector)=(0,0,1,0)
+        _HeadRight("Head Right",Vector)=(1,0,0,0)
+        _HeadUp("Head Up",Vector)=(0,1,0,0)
     }
     SubShader
     {
@@ -45,6 +45,7 @@
 
 
       CBUFFER_START(UnityPerMaterial)
+
       float3 _HeadForward;
       float3 _HeadRight;
       float3 _HeadUp;
@@ -105,7 +106,7 @@
 
               float3 N=normalize(i.worldNormal);
               float3 L=normalize(light.direction);
-          
+
               float3 headUpDir=normalize(_HeadUp);
               float3 headForwardDir=normalize(_HeadForward);
               float3 headRightDir=normalize(_HeadRight);
@@ -131,15 +132,17 @@
               half valueL = pow(value - 1, 3); //左侧阴影强度
               half mixValue =lerp(valueL, valueR, exposeRight); //混合阴影强度
 
+              //SDF 贴图不是阴影本身，而是一张记录了“脸部不同部位对光照角度的敏感度排序” 的查找表,即变黑需要的门槛，只有大于它才能变黑
               half sdfLeft = SAMPLE_TEXTURE2D(_SDF, sampler_SDF, float2(1 - i.uv0.x, i.uv0.y)).r;
               half sdfRight = SAMPLE_TEXTURE2D(_SDF, sampler_SDF, i.uv0).r;
               half mixSdf = lerp(sdfRight, sdfLeft, exposeRight); //采样SDF纹理
+              
 
               half sdf = step(mixValue, mixSdf); //计算硬边界阴影
-              //sdf = lerp(0, sdf, step(0, dot(LpHeadHorizon, headForwardDir))); //防止漏光，把“后脑勺”的光掐掉
-              //sdf *= shadowMask.g; //使用G通道控制阴影强度
+              sdf = lerp(0, sdf, step(0, dot(LpHeadHorizon, headForwardDir))); //防止漏光，把“后脑勺”的光掐掉
+              sdf *= shadowMask.g; //使用G通道控制阴影强度
               sdf = lerp(sdf, 1, shadowMask.a); //使用A通道作为阴影遮罩,眼睛部位
-              //return shadowMask.a;
+
               //Face Blush
               float blushStrength=baseMap.a*_FaceBlushStrength;//根据baseMap.a来计算腮红强度
               //finalColor

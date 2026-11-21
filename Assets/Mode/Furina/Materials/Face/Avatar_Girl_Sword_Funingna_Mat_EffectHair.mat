@@ -14,11 +14,11 @@ Material:
   m_ValidKeywords:
   - _USE_Emission
   - _USE_FRESNEL
-  - _USE_LIGHTMAP_AO
   - _USE_METALLIC
   - _USE_OUTLINE
   - _USE_RAMP_SHADOW
   m_InvalidKeywords:
+  - _AUTODAYNIGHT_ON
   - _USEMATERIAL2_ON
   - _USEMATERIAL3_ON
   - _USEMATERIAL4_ON
@@ -31,6 +31,7 @@ Material:
   - _USE_EMISSION
   - _USE_Emission_OR_Clip
   - _USE_LIGHT
+  - _USE_LIGHTMAP_AO
   - _USE_LIGHT_MAP_AO
   - _USE_NORMAL_MAP
   - _USE_SDF_SHADOW
@@ -142,14 +143,17 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
+    - _Bright: 0.97
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
     - _CutOff: 0
     - _Cutoff: 0.5
+    - _Dark: 0.6
     - _DayNight: 0
-    - _DayorNight: 1
+    - _DayorNight: 0
+    - _DebugView: 0
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
@@ -166,6 +170,7 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0.21213204
     - _GlossyReflections: 1
+    - _Grey: 1.3
     - _LightScale: 1
     - _MaxOutlineZOffset: 0.01
     - _Metallic: 0
@@ -177,11 +182,20 @@ Material:
     - _MetallicSpecularShininess: 14
     - _Mode: 0
     - _OcclusionStrength: 1
-    - _OutLineWidth: 0.1
+    - _OutLineWidth: 0.5
     - _OutlineWidth: 1
     - _Parallax: 0.02
     - _QueueOffset: 0
+    - _RampMapRow0: 5
+    - _RampMapRow1: 5
+    - _RampMapRow2: 5
+    - _RampMapRow3: 5
+    - _RampMapRow4: 1
+    - _RampSmoothMax: 0.4
+    - _RampSmoothMin: 0.2
     - _ReceiveShadows: 1
+    - _ShadowLerpMax: 0.45
+    - _ShadowLerpMin: 0.423
     - _ShadowPosition: 0.55
     - _ShadowRampWidth: 10
     - _ShadowSoftness: 0.75
@@ -274,13 +288,18 @@ Material:
     - _NighttimeShadowColor4: {r: 1, g: 1, b: 1, a: 1}
     - _NighttimeShadowColor5: {r: 1, g: 1, b: 1, a: 1}
     - _OutLineColor: {r: 0, g: 0, b: 0, a: 1}
+    - _OutLineColor0: {r: 1, g: 0, b: 0, a: 1}
+    - _OutLineColor1: {r: 0, g: 1, b: 0, a: 1}
+    - _OutLineColor2: {r: 0, g: 0, b: 1, a: 1}
+    - _OutLineColor3: {r: 1, g: 1, b: 0, a: 1}
+    - _OutLineColor4: {r: 0, g: 0.117869064, b: 0.509434, a: 1}
     - _OutlineColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor2: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor3: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor4: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor5: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineTint: {r: 1, g: 1, b: 1, a: 1}
-    - _ShadowColor: {r: 1, g: 0.87, b: 0.87, a: 1}
+    - _ShadowColor: {r: 1, g: 1, b: 1, a: 1}
     - _SharpLitColor: {r: 1, g: 1, b: 1, a: 1}
     - _SharpShadowColor: {r: 1, g: 1, b: 1, a: 1}
     - _SoftLitColor: {r: 1, g: 1, b: 1, a: 1}

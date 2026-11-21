@@ -30,6 +30,7 @@ Material:
   - _USE_OUTLINE
   - _USE_RAMP_SHADOW
   m_InvalidKeywords:
+  - _AUTODAYNIGHT_ON
   - _USEMATERIAL2_ON
   - _USEMATERIAL3_ON
   - _USEMATERIAL4_ON
@@ -188,8 +189,17 @@ Material:
     - _OutlineWidth: 1
     - _Parallax: 0.02
     - _QueueOffset: 0
+    - _RampMapRow0: 1
+    - _RampMapRow1: 2
+    - _RampMapRow2: 3
+    - _RampMapRow3: 5
+    - _RampMapRow4: 4
+    - _RampSmoothMax: 0.4
+    - _RampSmoothMin: 0.2
     - _ReceiveShadows: 1
     - _ShadoowPosition: 0.55
+    - _ShadowLerpMax: 0.45
+    - _ShadowLerpMin: 0.4
     - _ShadowPosition: 0.52
     - _ShadowRampWidth: 1.96
     - _ShadowSoftness: 0.62
@@ -283,6 +293,7 @@ Material:
     - _OutlineColor4: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor5: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineTint: {r: 1, g: 1, b: 1, a: 1}
+    - _ShadowColor: {r: 1, g: 1, b: 1, a: 1}
     - _SharpLitColor: {r: 1, g: 1, b: 1, a: 1}
     - _SharpShadowColor: {r: 1, g: 1, b: 1, a: 1}
     - _SoftLitColor: {r: 1, g: 1, b: 1, a: 1}

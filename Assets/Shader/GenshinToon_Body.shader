@@ -2,25 +2,27 @@
 {
     Properties
     {
-        // _Bright("Bright",Range(0,2))=0
         [Header(Textures)]
         _BaseMap("Base Map",2D)="white"{}
         _LightMap("Light Map",2D)="white"{}
-        [Toggle(_USE_LIGHTMAP_AO)] _UseLightMapAO("Use LightMap AO",Range(0,1))=1
 
         [Header(Ramp Shadow)]
         _RampTex("Ramp Map",2D)="white"{}
         [Toggle(_USE_RAMP_SHADOW)] _UseRampShadow("Use RampMap Shadow",Range(0,1))=1
-        _ShadowRampWidth("Shadow Ramap Width",Float)=1
-        _ShadowPosition("Shadow Position",Float)=0.55
-        _ShadowSoftness("Shadow Softness",Float)=0.5
-        [Toggle] _UseRampShadow2("Use RampMap Shadow2",Range(0,1))=1
-        [Toggle] _UseRampShadow3("Use RampMap Shadow3",Range(0,1))=1
-        [Toggle] _UseRampShadow4("Use RampMap Shadow4",Range(0,1))=1
-        [Toggle] _UseRampShadow5("Use RampMap Shadow5",Range(0,1))=1
+        _ShadowColor("Shadow Color",Color)=(1,1,1,1)
+        _RampMapRow0("Ramp Row [ILM.a=0.0]",Range(1,5))=1
+        _RampMapRow1("Ramp Row [ILM.a=0.3]",Range(1,5))=4
+        _RampMapRow2("Ramp Row [ILM.a=0.5]",Range(1,5))=3
+        _RampMapRow3("Ramp Row [ILM.a=0.7]",Range(1,5))=5
+        _RampMapRow4("Ramp Row [ILM.a=1.0]",Range(1,5))=2
+
+        [Header(Ramp Shading)]
+        _Bright("Bright Range",Range(0,1))=0.99
+        _Grey("Grey Range",Range(0,2))=1.14
+        _Dark("Dark Range",Range(-1,1))=0.5
 
         [Header(Lighting Option)]
-        _DayorNight("Day or Light",Range(0,1))=0
+        _DayorNight("Manual Day(1)/Night(0)",Range(0,1))=1
 
         [Header(Spec Option)]
         _SpecPower("Spec Power",Float)=1
@@ -46,7 +48,11 @@
         [Header(Outline Option)]
         [Toggle(_USE_OUTLINE)] _UseOutLine("Use OutLine",Range(0,1))=1
         _OutLineWidth("Out Line Width",Float)=1
-        _OutLineColor("Out Line Color",Color)=(0,0,0,1)
+        _OutLineColor0("Outline Color [ILM.a=0.0]",Color)=(1,0,0,1)
+        _OutLineColor1("Outline Color [ILM.a=0.3]",Color)=(0,1,0,1)
+        _OutLineColor2("Outline Color [ILM.a=0.5]",Color)=(0,0,1,1)
+        _OutLineColor3("Outline Color [ILM.a=0.7]",Color)=(1,1,0,1)
+        _OutLineColor4("Outline Color [ILM.a=1.0]",Color)=(0.5,0,1,1)
     }
     SubShader
     {
@@ -66,7 +72,6 @@
       #pragma multi_compile_fragment _ADDITIONAL_LIGHT_SHADOWS // 额外光源阴影
       #pragma multi_compile_fragment _SHADOWS_SOFT // 阴影软化
 
-      #pragma shader_feature_local _USE_LIGHTMAP_AO//AO开关
       #pragma shader_feature_local _USE_RAMP_SHADOW//色阶阴影开关
       #pragma shader_feature_local _USE_FRESNEL//菲涅尔开关
       #pragma shader_feature_local _USE_METALLIC//金属度和非金属高光强度控制
@@ -78,13 +83,15 @@
 
 
       CBUFFER_START(UnityPerMaterial)
-      float _ShadowRampWidth;
-      float _ShadowPosition;
-      float _ShadowSoftness;
-      float _UseRampShadow2;
-      float _UseRampShadow3;
-      float _UseRampShadow4;
-      float _UseRampShadow5;
+      float4 _ShadowColor;
+      float _RampMapRow0;
+      float _RampMapRow1;
+      float _RampMapRow2;
+      float _RampMapRow3;
+      float _RampMapRow4;
+      float _Bright;
+      float _Grey;
+      float _Dark;
       float _DayorNight;
       float4 _FresnelColor;
       float _FresnelPower;
@@ -96,8 +103,11 @@
       float _Flicker;
       float _EmissionScale;
       float _OutLineWidth;
-      float4 _OutLineColor;
-      //float _Bright;
+      float4 _OutLineColor0;
+      float4 _OutLineColor1;
+      float4 _OutLineColor2;
+      float4 _OutLineColor3;
+      float4 _OutLineColor4;
       CBUFFER_END
 
       TEXTURE2D(_BaseMap);
@@ -118,7 +128,6 @@
           float2 uv0:TEXCOORD0;
           float2 uv1:TEXCOORD1;
           float3 normal:NORMAL;
-          float4 color:COLOR;
        };
 
        struct Universalv2f
@@ -126,39 +135,13 @@
            float4 pos:SV_POSITION;
            float2 uv0:TEXCOORD0;
            float3 worldNormal:TEXCOORD1;
-           float4 color:TEXCOORD2;
-           float3 worldPos:TEXCOORD3;
-           float3 viewNormal:TEXCOORD4;
+           float3 worldPos:TEXCOORD2;
+           float3 viewNormal:TEXCOORD3;
         };
            
-        float RampShadowID(float input, float useShadow2, float useShadow3, float useShadow4, float useShadow5,  float shadowValue1, float shadowValue2, float shadowValue3, float shadowValue4, float shadowValue5)
-        {
-           
-            float v1 = step(0.6, input) * step(input, 0.8); 
-            float v2 = step(0.4, input) * step(input, 0.6); 
-            float v3 = step(0.2, input) * step(input, 0.4); 
-            float v4 = step(input, 0.2);                  
-
-            
-            float blend12 = lerp(shadowValue1, shadowValue2, useShadow2);
-            float blend15 = lerp(shadowValue1, shadowValue5, useShadow5);
-            float blend13 = lerp(shadowValue1, shadowValue3, useShadow3);
-            float blend14 = lerp(shadowValue1, shadowValue4, useShadow4);
-
-            
-            float result = blend12;               
-            result = lerp(result, blend15, v1);    
-            result = lerp(result, blend13, v2);    
-            result = lerp(result, blend14, v3);   
-            result = lerp(result, shadowValue1, v4); 
-
-            return result;
-         }
-
         float4 frag(Universalv2f i):SV_Target
         {
               Light light=GetMainLight();
-              float4 vertexColor=i.color;
 
               float3 N=normalize(i.worldNormal);
               float3 L=normalize(light.direction);
@@ -167,54 +150,37 @@
 
               float4 baseMap=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv0);
 
-              //r->区分金属度和非金属的高光强度
-              //g->AO
-              //b->非金属高光阈值和金属高光强度。
-              // a->ramp的v通道
+              //R:区分材质  G:光影(0=常暗 0.5=受光 1=常亮)  B:高光细节  A:Ramp枚举
               float4 lightMap=SAMPLE_TEXTURE2D(_LightMap,sampler_LightMap,i.uv0);
 
-              //half_lambert
-              float LdotN=dot(N,L);
-              float half_LdotN=LdotN*0.5+0.5;
-              half_LdotN*=half_LdotN;
-              float half_lambert=half_LdotN;
-              //float lambertstep=smoothstep(0.1,0.3,half_lambert);
-              //float shadowFactor=lerp(0,half_lambert,lambertstep);
+              float lambert=dot(N,L);
+              float gMask=smoothstep(0.2,0.3,lightMap.g);
+              float halfLambert=smoothstep(0.0,_Grey,lambert+_Dark)*gMask;
+              float brightMask=step(_Bright,halfLambert);
 
-              //AO
-              float ambient=0;
-              #if _USE_LIGHTMAP_AO
-              ambient=lightMap.g; //阴影阈值
-              #endif
-            
+              float rampRow;
+              rampRow=lerp(_RampMapRow4,_RampMapRow3,step(lightMap.a,0.85));
+              rampRow=lerp(rampRow,_RampMapRow2,step(lightMap.a,0.60));
+              rampRow=lerp(rampRow,_RampMapRow1,step(lightMap.a,0.40));
+              rampRow=lerp(rampRow,_RampMapRow0,step(lightMap.a,0.15));
 
-              //Shadow
-              float shadow=(ambient+half_lambert)*0.5;
-              //阴影区域有的不太干净，亮暗对比更加明显
-              shadow=lerp(shadow,1,step(0.95,ambient));
-              shadow=lerp(shadow,0,step(ambient,0.05));
+              float dayV=1.05-rampRow*0.1;
+              float nightV=0.55-rampRow*0.1;
 
-              float isShadowArea=step(shadow,_ShadowPosition);
-              //float shadowPosition=(_ShadowPosition-shadowFactor)/_ShadowPosition;
-              float shadowDepth=saturate((_ShadowPosition-shadow)/_ShadowPosition);
-              shadowDepth=pow(shadowDepth,_ShadowSoftness);
+              float isDay=_DayorNight;
 
-              float rampWidthFactor=vertexColor.g*2*_ShadowRampWidth;
-             
-              //Ramp
-              float rampU=1-saturate(shadowDepth/rampWidthFactor);
-              float rampID=RampShadowID(lightMap.a,_UseRampShadow2,_UseRampShadow3,_UseRampShadow4,_UseRampShadow5,1,2,3,4,5);//根据ramp.a选择ID
-              float rampV=0.45-(rampID-1)*0.1;//官方
-              float2 rampDayUV=float2(rampU,rampV+0.5);
-              float3 rampDayColor=SAMPLE_TEXTURE2D(_RampTex,sampler_RampTex,rampDayUV).rgb;
-              float2 rampNightUV=float2(rampU,rampV);
-              float3 rampNightColor=SAMPLE_TEXTURE2D(_RampTex,sampler_RampTex,rampNightUV).rgb;
-              float3 rampColor=lerp(rampDayColor,rampNightColor,_DayorNight);
+              float3 rampColor=lerp(
+                                    SAMPLE_TEXTURE2D_LOD(_RampTex,sampler_RampTex,float2(halfLambert,nightV),0).rgb,
+                                    SAMPLE_TEXTURE2D_LOD(_RampTex,sampler_RampTex,float2(halfLambert,dayV),0).rgb,isDay);
+
+              float3 shaded=lerp(rampColor,halfLambert.xxx,brightMask);
+              //return float4(rampColor,1);
+              float3 diffuse=baseMap.rgb*shaded;
 
               #if _USE_RAMP_SHADOW
-                  float3 finalLightColor=baseMap.rgb*rampColor*(isShadowArea?1:1.2);
+                  float3 finalLightColor=diffuse;
               #else
-                   float3 finalLightColor=baseMap.rgb*half_lambert*(shadow+0.2);
+                  float3 finalLightColor=baseMap.rgb*(halfLambert*0.8+0.2);
               #endif
 
               //Specular
@@ -223,10 +189,9 @@
               spec*=lightMap.r;
               spec*=lightMap.b;
               float3 specColor=spec*baseMap.rgb;//元神高光部分是固有色，所以要乘BaseColor
-              float specMask=1-isShadowArea;
+              float specMask=brightMask; //只有亮面才有高光
               specColor= specColor*specMask;
-          
-
+    
               // Metallic
               float metallicMask=0;
               float3 matmapColor=0;
@@ -235,7 +200,7 @@
                   metallicMask=1-step(lightMap.r,0.9);//遮罩区分1金属，0非金属
                   float2 matmapUV=i.viewNormal.xy*0.5+0.5;
                   matmapColor=SAMPLE_TEXTURE2D(_MetallicMatcap,sampler_MetallicMatcap,matmapUV);
-                  matmapColor=lerp(_MetallicColor,baseMap.rgb,matmapColor);
+                  matmapColor=lerp(_MetallicColor,baseMap.rgb,matmapColor);//游戏里的金属的边缘会反射一个类似环境色的颜色
                   matmapColor=lerp(0,matmapColor,metallicMask);
               }
               #endif
@@ -252,16 +217,16 @@
               float3 EmissionColor=0;
               #if _USE_Emission
               //Emission
-              float emissMask=smoothstep(0,1,baseMap.a);
+              //diffuse的a通道存放的是自发光遮罩(也有可能是透明遮罩)
+              float emissMask=smoothstep(0.05,1,baseMap.a);//baseMap.a有噪点
               float emission=(sin(_Time.w*_Flicker)*0.5+0.5)*_EmissionScale;
               EmissionColor=emission*baseMap.rgb*emissMask;
               #endif
 
-             //float3 fianlColor=specColor+matmapColor;
+            //  float3 fianlColor=specColor+matmapColor;
              float3 fianlColor=finalLightColor*step(lightMap.r, 0.9)+matmapColor+fresnelColor+EmissionColor+specColor;
               // float3 fianlColor=matmapColor+fresnelColor+specColor;
-              return float4(fianlColor,1);
-
+            return float4(fianlColor,1);
         }
 
       ENDHLSL
@@ -286,7 +251,6 @@
               o.worldNormal=TransformObjectToWorldNormal(v.normal);
               float3 viewNormal = mul((float3x3)GetWorldToViewMatrix(), o.worldNormal);
               o.viewNormal=normalize(viewNormal);
-              o.color=v.color;
               return o; 
           }
 
@@ -308,69 +272,80 @@
               o.pos=TransformObjectToHClip(v.vertex.xyz);
               o.uv0=v.uv1;
               o.worldNormal=TransformObjectToWorldNormal(v.normal);
-              o.color=v.color;
               return o; 
           }
           ENDHLSL
         }
 
-        Pass
-        {
-          Name "OutLine"
-          Tags{"LightMode"="edge" }
-          Cull Front // 剔除正面，只渲染背面，从而把外扩后的壳露在外面
+        // Pass
+        // {
+        //   Name "OutLine"
+        //   Tags{"LightMode"="edge" }
+        //   Cull Front // 剔除正面，只渲染背面，从而把外扩后的壳露在外面
 
-          HLSLPROGRAM
-          #pragma vertex vert
-          #pragma fragment frag
+        //   HLSLPROGRAM
+        //   #pragma vertex vert
+        //   #pragma fragment frag
 
-          struct Outlinedata
-          {
-              float4 vertex:POSITION;
-              float2 uv:TEXCOORD0;
-              float3 normal:NORMAL;
-              float4 color:COLOR;
-          };
+        //   struct Outlinedata
+        //   {
+        //       float4 vertex:POSITION;
+        //       float2 uv:TEXCOORD0;
+        //       float3 normal:NORMAL;
+        //       float4 tangent:TANGENT;
+        //       float4 color:COLOR;
+        //   };
 
-          struct OutlineV2f
-          {
-              float4 posCS:SV_POSITION;
-              float2 uv:TEXCOORD0;
-          };
+        //   struct OutlineV2f
+        //   {
+        //       float4 posCS:SV_POSITION;
+        //       float2 uv:TEXCOORD0;
+        //   };
 
-          OutlineV2f vert(Outlinedata v)
-          {
-            OutlineV2f o;
-            o.uv = v.uv;
+        //   OutlineV2f vert(Outlinedata v)
+        //   {
+        //     OutlineV2f o;
+        //     o.uv = v.uv;
 
-            // 1. 将顶点和法线转到世界空间
-            float3 posWS = TransformObjectToWorld(v.vertex.xyz);
-            float3 normalWS = TransformObjectToWorldNormal(v.normal);
+        //     float4 pos = TransformObjectToHClip(v.vertex.xyz);
 
-            // 2. 转换到观察空间 (View Space)
-            float3 posVS = TransformWorldToView(posWS);
-            float3 normalVS = TransformWorldToViewDir(normalWS);
-            normalVS.z=-0.5;
+        //     // 切线 → 观察空间 → NDC 外扩方向
+        //     float3 viewNormal = mul((float3x3)UNITY_MATRIX_IT_MV, v.tangent.xyz);
+        //     float3 ndcNormal = normalize(mul((float3x3)UNITY_MATRIX_P, float4(viewNormal, 0.0))) * pos.w;
 
-            // 3. 法线外扩核心
-            posVS.xy += normalVS.xy * _OutLineWidth * 0.01*v.color.a;
+        //     // 宽高比修正，保证左右和上下描边一样粗
+        //     float4 nearUpperRight = mul(unity_CameraInvProjection, float4(1, 1, UNITY_NEAR_CLIP_VALUE, _ProjectionParams.y));
+        //     float aspect = abs(nearUpperRight.y / nearUpperRight.x);
+        //     ndcNormal.x *= aspect;
 
-            // 4. 将外扩后的观察空间坐标，通过投影矩阵转换到裁剪空间，并赋值给输出的变量
-            o.posCS = mul(GetViewToHClipMatrix(), float4(posVS, 1.0));
-            return o;
-          }
+        //     // 裁剪空间外扩（屏幕宽度恒定，不随距离变细）
+        //     pos.xy += 0.01 * _OutLineWidth * ndcNormal.xy * v.color.a;
 
-          float4 frag(OutlineV2f i) : SV_Target
-          {
-              return _OutLineColor;
-          }
-           ENDHLSL
-         }
+        //     o.posCS = pos;
+        //     return o;
+        //   }
 
-        //UsePass "Hidden/ShowVertexColor/OutLine"
+        //   float4 frag(OutlineV2f i) : SV_Target
+        //   {
+        //       //按 lightmap.a 的材质分区选描边颜色
+        //       float4 lightMap = SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, i.uv);
 
+        //       float a1 = step(0.15, lightMap.a);  //0.3
+        //       float a2 = step(0.40, lightMap.a);  //0.5
+        //       float a3 = step(0.60, lightMap.a);  //0.7
+        //       float a4 = step(0.85, lightMap.a);  //1.0
+
+        //       float3 col = _OutLineColor0.rgb;
+        //       col = lerp(col, _OutLineColor1.rgb, a1);
+        //       col = lerp(col, _OutLineColor2.rgb, a2);
+        //       col = lerp(col, _OutLineColor3.rgb, a3);
+        //       col = lerp(col, _OutLineColor4.rgb, a4);
+
+        //       return float4(col, 1);
+        //   }
+        //    ENDHLSL
+        //  }
     
-
         Pass
         {
             Name "ShadowCaster"
