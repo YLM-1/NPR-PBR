@@ -1,0 +1,303 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Avatar_Girl_Sword_Funingna_Mat_EffectHair
+  m_Shader: {fileID: 4800000, guid: f4e95259911a9af41b2e6275a49abe05, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _USE_Emission
+  - _USE_FRESNEL
+  - _USE_LIGHTMAP_AO
+  - _USE_METALLIC
+  - _USE_OUTLINE
+  - _USE_RAMP_SHADOW
+  m_InvalidKeywords:
+  - _USEMATERIAL2_ON
+  - _USEMATERIAL3_ON
+  - _USEMATERIAL4_ON
+  - _USEMATERIAL5_ON
+  - _USEOUTLINEMATERIAL2_ON
+  - _USEOUTLINEMATERIAL3_ON
+  - _USEOUTLINEMATERIAL4_ON
+  - _USEOUTLINEMATERIAL5_ON
+  - _USE_ALPHA
+  - _USE_EMISSION
+  - _USE_Emission_OR_Clip
+  - _USE_LIGHT
+  - _USE_LIGHT_MAP_AO
+  - _USE_NORMAL_MAP
+  - _USE_SDF_SHADOW
+  - _USE_SHADOW_RAMP
+  - _USE_TRANSPARENCY
+  - _USE_VERTEX_COLOR_AO
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 96ed3f90461748141866960b58510d41, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailAlbedoMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailNormalMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DiffuseTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LightMap:
+        m_Texture: {fileID: 2800000, guid: c08f947d65c4fa04ea6817bebe90836a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 96ed3f90461748141866960b58510d41, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicMatcap:
+        m_Texture: {fileID: 2800000, guid: f1af45ecb209c7d44997de8067cb1de3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicSpecularRamp:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ParallaxMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RampTex:
+        m_Texture: {fileID: 2800000, guid: 2c56547a89747864f858893efafcc038, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SDF:
+        m_Texture: {fileID: 2800000, guid: c08f947d65c4fa04ea6817bebe90836a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ShadowMask:
+        m_Texture: {fileID: 2800000, guid: 2c56547a89747864f858893efafcc038, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SpecGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaClip: 0
+    - _AlphaCutoff: 0.5
+    - _AlphaToMask: 0
+    - _Blend: 0
+    - _BlendModePreserveSpecular: 1
+    - _BumpScale: 1
+    - _ClearCoatMask: 0
+    - _ClearCoatSmoothness: 0
+    - _Cull: 2
+    - _CutOff: 0
+    - _Cutoff: 0.5
+    - _DayNight: 0
+    - _DayorNight: 1
+    - _DetailAlbedoMapScale: 1
+    - _DetailNormalMapScale: 1
+    - _DstBlend: 0
+    - _DstBlendAlpha: 0
+    - _EmissionOrClip: 0
+    - _EmissionScale: 1.48
+    - _EmissionScaler: 3
+    - _EnvironmentReflections: 1
+    - _FaceBlushStrength: 0
+    - _Flicker: 1.93
+    - _FresnelPower: 1.5
+    - _FresnelScale: 1
+    - _FresnelScaler: 1
+    - _GlossMapScale: 1
+    - _Glossiness: 0.21213204
+    - _GlossyReflections: 1
+    - _LightScale: 1
+    - _MaxOutlineZOffset: 0.01
+    - _Metallic: 0
+    - _MetallicMatcapBrightness: 1
+    - _MetallicMatmapBrightness: 1
+    - _MetallicSpecularAttenuation: 0.2
+    - _MetallicSpecularScale: 5
+    - _MetallicSpecularSharpLayerOffset: 1
+    - _MetallicSpecularShininess: 14
+    - _Mode: 0
+    - _OcclusionStrength: 1
+    - _OutLineWidth: 0.1
+    - _OutlineWidth: 1
+    - _Parallax: 0.02
+    - _QueueOffset: 0
+    - _ReceiveShadows: 1
+    - _ShadowPosition: 0.55
+    - _ShadowRampWidth: 10
+    - _ShadowSoftness: 0.75
+    - _ShadowTransitionRange: 0
+    - _ShadowTransitionRange2: 0
+    - _ShadowTransitionRange3: 0
+    - _ShadowTransitionRange4: 0
+    - _ShadowTransitionRange5: 0
+    - _ShadowTransitionSoftness: 0.5
+    - _ShadowTransitionSoftness2: 0.5
+    - _ShadowTransitionSoftness3: 0.5
+    - _ShadowTransitionSoftness4: 0.5
+    - _ShadowTransitionSoftness5: 0.5
+    - _Shininess: 10
+    - _Shininess2: 10
+    - _Shininess3: 10
+    - _Shininess4: 10
+    - _Shininess5: 10
+    - _Smoothness: 0.21213204
+    - _SmoothnessTextureChannel: 0
+    - _SpecPower: 1
+    - _SpecScale: 1
+    - _SpecularHighlights: 1
+    - _SpecularMultiplier: 0.1
+    - _SpecularMultiplier2: 0.1
+    - _SpecularMultiplier3: 0.1
+    - _SpecularMultiplier4: 0.1
+    - _SpecularMultiplier5: 0.1
+    - _SrcBlend: 1
+    - _SrcBlendAlpha: 1
+    - _Surface: 0
+    - _UVSec: 0
+    - _UseAlpha: 1
+    - _UseEmission: 1
+    - _UseFresnel: 1
+    - _UseLight: 1
+    - _UseLightMapAO: 1
+    - _UseMaterial2: 1
+    - _UseMaterial3: 1
+    - _UseMaterial4: 1
+    - _UseMaterial5: 1
+    - _UseMetallic: 1
+    - _UseNormalMap: 1
+    - _UseOutLine: 1
+    - _UseOutlineMaterial2: 1
+    - _UseOutlineMaterial3: 1
+    - _UseOutlineMaterial4: 1
+    - _UseOutlineMaterial5: 1
+    - _UseRampShadow: 1
+    - _UseRampShadow2: 0
+    - _UseRampShadow3: 0
+    - _UseRampShadow4: 0
+    - _UseRampShadow5: 0
+    - _UseSDFShadow: 2
+    - _UseShadowRamp: 1
+    - _UseSpecularRamp: 0
+    - _UseTransparency: 1
+    - _UseVertexColorAO: 1
+    - _WorkflowMode: 1
+    - _ZWrite: 1
+    m_Colors:
+    - _AmbientColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _Color2: {r: 1, g: 1, b: 1, a: 1}
+    - _Color3: {r: 1, g: 1, b: 1, a: 1}
+    - _Color4: {r: 1, g: 1, b: 1, a: 1}
+    - _Color5: {r: 1, g: 1, b: 1, a: 1}
+    - _DaytimeShadowColor: {r: 1, g: 1, b: 1, a: 1}
+    - _DaytimeShadowColor2: {r: 1, g: 1, b: 1, a: 1}
+    - _DaytimeShadowColor3: {r: 1, g: 1, b: 1, a: 1}
+    - _DaytimeShadowColor4: {r: 1, g: 1, b: 1, a: 1}
+    - _DaytimeShadowColor5: {r: 1, g: 1, b: 1, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _EmissionTint: {r: 1, g: 1, b: 1, a: 1}
+    - _FaceBlushColor: {r: 1, g: 0, b: 0, a: 1}
+    - _FresnelColor: {r: 1, g: 1, b: 1, a: 1}
+    - _HeadForward: {r: 0, g: 0, b: 1, a: 0}
+    - _HeadRight: {r: 1, g: 0, b: 0, a: 0}
+    - _HeadUp: {r: 0, g: 1, b: 0, a: 0}
+    - _MetallicColor: {r: 1, g: 1, b: 1, a: 1}
+    - _MetallicMatcapDarkColor: {r: 0.67295593, g: 0.18834297, b: 0.18834297, a: 1}
+    - _MetallicMatcapLightColor: {r: 0.59119487, g: 0.04647746, b: 0.04647746, a: 1}
+    - _MetallicMatcapShadowMultiplyColor: {r: 1, g: 1, b: 1, a: 1}
+    - _MetallicSharpLayerColor: {r: 1, g: 1, b: 1, a: 1}
+    - _MetallicSpecularColor: {r: 1, g: 1, b: 1, a: 1}
+    - _NighttimeShadowColor: {r: 1, g: 1, b: 1, a: 1}
+    - _NighttimeShadowColor2: {r: 1, g: 1, b: 1, a: 1}
+    - _NighttimeShadowColor3: {r: 1, g: 1, b: 1, a: 1}
+    - _NighttimeShadowColor4: {r: 1, g: 1, b: 1, a: 1}
+    - _NighttimeShadowColor5: {r: 1, g: 1, b: 1, a: 1}
+    - _OutLineColor: {r: 0, g: 0, b: 0, a: 1}
+    - _OutlineColor: {r: 1, g: 1, b: 1, a: 1}
+    - _OutlineColor2: {r: 1, g: 1, b: 1, a: 1}
+    - _OutlineColor3: {r: 1, g: 1, b: 1, a: 1}
+    - _OutlineColor4: {r: 1, g: 1, b: 1, a: 1}
+    - _OutlineColor5: {r: 1, g: 1, b: 1, a: 1}
+    - _OutlineTint: {r: 1, g: 1, b: 1, a: 1}
+    - _ShadowColor: {r: 1, g: 0.87, b: 0.87, a: 1}
+    - _SharpLitColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SharpShadowColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SoftLitColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SoftShadowColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _SpecularColor: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+--- !u!114 &6329435001542303769
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  version: 7
