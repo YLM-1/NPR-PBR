@@ -1,0 +1,9 @@
+{
+  "name": "com.zmd.importer",
+  "displayName": "Zmd Importer",
+  "version": "0.1.0",
+  "unity": "2022.3",
+  "description": "读取 Blender 端导出的 <model>.zmd.json，自动把贴图挂到 Unity 材质上，并设置正确的贴图导入参数。",
+  "keywords": ["blender", "import", "texture", "toon"],
+  "author": { "name": "ZmdImport" }
+}
