@@ -275,74 +275,74 @@
           ENDHLSL
         }
 
-        // Pass
-        // {
-        //   Name "OutLine"
-        //   Tags{"LightMode"="edge" }
-        //   Cull Front // 剔除正面，只渲染背面，从而把外扩后的壳露在外面
+        Pass
+        {
+          Name "OutLine"
+          Tags{"LightMode"="edge" }
+          Cull Front // 剔除正面，只渲染背面，从而把外扩后的壳露在外面
 
-        //   HLSLPROGRAM
-        //   #pragma vertex vert
-        //   #pragma fragment frag
+          HLSLPROGRAM
+          #pragma vertex vert
+          #pragma fragment frag
 
-        //   struct Outlinedata
-        //   {
-        //       float4 vertex:POSITION;
-        //       float2 uv:TEXCOORD0;
-        //       float3 normal:NORMAL;
-        //       float4 tangent:TANGENT;
-        //       float4 color:COLOR;
-        //   };
+          struct Outlinedata
+          {
+              float4 vertex:POSITION;
+              float2 uv:TEXCOORD0;
+              float3 normal:NORMAL;
+              float4 tangent:TANGENT;
+              float4 color:COLOR;
+          };
 
-        //   struct OutlineV2f
-        //   {
-        //       float4 posCS:SV_POSITION;
-        //       float2 uv:TEXCOORD0;
-        //   };
+          struct OutlineV2f
+          {
+              float4 posCS:SV_POSITION;
+              float2 uv:TEXCOORD0;
+          };
 
-        //   OutlineV2f vert(Outlinedata v)
-        //   {
-        //     OutlineV2f o;
-        //     o.uv = v.uv;
+          OutlineV2f vert(Outlinedata v)
+          {
+            OutlineV2f o;
+            o.uv = v.uv;
 
-        //     float4 pos = TransformObjectToHClip(v.vertex.xyz);
+            float4 pos = TransformObjectToHClip(v.vertex.xyz);
 
-        //     // 切线 → 观察空间 → NDC 外扩方向
-        //     float3 viewNormal = mul((float3x3)UNITY_MATRIX_IT_MV, v.tangent.xyz);
-        //     float3 ndcNormal = normalize(mul((float3x3)UNITY_MATRIX_P, float4(viewNormal, 0.0))) * pos.w;
+            // 切线 → 观察空间 → NDC 外扩方向
+            float3 viewNormal = mul((float3x3)UNITY_MATRIX_IT_MV, v.tangent.xyz);
+            float3 ndcNormal = normalize(mul((float3x3)UNITY_MATRIX_P, float4(viewNormal, 0.0))) * pos.w;
 
-        //     // 宽高比修正，保证左右和上下描边一样粗
-        //     float4 nearUpperRight = mul(unity_CameraInvProjection, float4(1, 1, UNITY_NEAR_CLIP_VALUE, _ProjectionParams.y));
-        //     float aspect = abs(nearUpperRight.y / nearUpperRight.x);
-        //     ndcNormal.x *= aspect;
+            // 宽高比修正，保证左右和上下描边一样粗
+            float4 nearUpperRight = mul(unity_CameraInvProjection, float4(1, 1, UNITY_NEAR_CLIP_VALUE, _ProjectionParams.y));
+            float aspect = abs(nearUpperRight.y / nearUpperRight.x);
+            ndcNormal.x *= aspect;
 
-        //     // 裁剪空间外扩（屏幕宽度恒定，不随距离变细）
-        //     pos.xy += 0.01 * _OutLineWidth * ndcNormal.xy * v.color.a;
+            // 裁剪空间外扩（屏幕宽度恒定，不随距离变细）
+            pos.xy += 0.01 * _OutLineWidth * ndcNormal.xy * v.color.a;
 
-        //     o.posCS = pos;
-        //     return o;
-        //   }
+            o.posCS = pos;
+            return o;
+          }
 
-        //   float4 frag(OutlineV2f i) : SV_Target
-        //   {
-        //       //按 lightmap.a 的材质分区选描边颜色
-        //       float4 lightMap = SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, i.uv);
+          float4 frag(OutlineV2f i) : SV_Target
+          {
+              //按 lightmap.a 的材质分区选描边颜色
+              float4 lightMap = SAMPLE_TEXTURE2D(_LightMap, sampler_LightMap, i.uv);
 
-        //       float a1 = step(0.15, lightMap.a);  //0.3
-        //       float a2 = step(0.40, lightMap.a);  //0.5
-        //       float a3 = step(0.60, lightMap.a);  //0.7
-        //       float a4 = step(0.85, lightMap.a);  //1.0
+              float a1 = step(0.15, lightMap.a);  //0.3
+              float a2 = step(0.40, lightMap.a);  //0.5
+              float a3 = step(0.60, lightMap.a);  //0.7
+              float a4 = step(0.85, lightMap.a);  //1.0
 
-        //       float3 col = _OutLineColor0.rgb;
-        //       col = lerp(col, _OutLineColor1.rgb, a1);
-        //       col = lerp(col, _OutLineColor2.rgb, a2);
-        //       col = lerp(col, _OutLineColor3.rgb, a3);
-        //       col = lerp(col, _OutLineColor4.rgb, a4);
+              float3 col = _OutLineColor0.rgb;
+              col = lerp(col, _OutLineColor1.rgb, a1);
+              col = lerp(col, _OutLineColor2.rgb, a2);
+              col = lerp(col, _OutLineColor3.rgb, a3);
+              col = lerp(col, _OutLineColor4.rgb, a4);
 
-        //       return float4(col, 1);
-        //   }
-        //    ENDHLSL
-        //  }
+              return float4(col, 1);
+          }
+           ENDHLSL
+         }
     
         Pass
         {
