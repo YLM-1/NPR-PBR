@@ -246,11 +246,13 @@ Shader "Unlit/Hair"
                 //前发/后发各选一个“主环在头部的哪个高度”
                 float anisotropicOffsetLerp = lerp(_AnisotropicOffset, _AnisotropicOffsetBack, hairFront);
                 
+                // 切口
                 float3 anisotropicCutOffset = normalSoftWS * (anisotropicNoise * _AnisotropicStrength + anisotropicOffsetLerp + cutOffsetLerp);
                 float specularCutRange = GetAnisotropicSpecular(normalSoftWS,halfDir, anisotropicCutOffset,_AnisotropicRange);
                 float cutSpecularMask = 1.0 - smoothstep(0.0, 0.1, specularCutRange);
                 specularMask = saturate(cutSpecularMask * fresnelMask * specularMask * (1.0 - hairLine));
 
+                //主高光
                 float3 anisotropicOffset = normalSoftWS * (anisotropicNoise * _AnisotropicStrength + anisotropicOffsetLerp);
                 float specularRange = GetAnisotropicSpecular(normalSoftWS, halfDir, anisotropicOffset, _AnisotropicRange);
                 
@@ -271,8 +273,8 @@ Shader "Unlit/Hair"
                                                     _DepthRimOffset, _DepthRimIntensity, _DepthRimLerp,
                                                     _FresnelRimOffset, _FresnelRimPower, _FresnelRimIntensity,
                                                     light.shadowAttenuation, 1.0, combinedRimMask, _RimColor.rgb);
-                float3 color = (baseDiffuseLighting + baseSpecularLighting + indirectDiffuseLighting + indirectSpecularLighting + rimColor) * ao;
-                return float4(color, 1);
+                float3 color = saturate((baseDiffuseLighting + baseSpecularLighting + indirectDiffuseLighting + indirectSpecularLighting + rimColor) * ao);
+                return float4(color,1);
             }
             ENDHLSL
         }
