@@ -21,6 +21,7 @@ Shader "Unlit/Base"
         [HDR]_RimColor("边缘光颜色",Color) = (1,1,1,1)
         _DepthRimLerp("边缘光混合",Range(0,1)) = 0.7
         _DepthRimIntensity("边缘光深度差强度",Range(0,1))=1
+        _DepthRimOffset("Depth Rim Offset", Range(-2,2)) = 0.005
         _FresnelRimOffset("边缘光偏移范围",Float)=0.2
         _FresnelRimPower("边缘补光范围",Float) = 5
         _FresnelRimIntensity("边缘补光强度",Range(0,1))=1
@@ -53,6 +54,7 @@ Shader "Unlit/Base"
         HLSLINCLUDE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Common.hlsl"
         ENDHLSL
         Pass
         {
@@ -63,9 +65,9 @@ Shader "Unlit/Base"
             #pragma vertex vert
             #pragma fragment frag
 
-            #pragma shader_feature_local _EFFECTSENABLE_ON
-            #pragma shader_feature_local _APPLYLUTENABLE_ON
-            #pragma shader_feature_local _SPECULARREFINEENABLE_ON
+            #pragma shader_feature _EFFECTSENABLE_ON
+            #pragma shader_feature _APPLYLUTENABLE_ON
+            #pragma shader_feature _SPECULARREFINEENABLE_ON
 
             struct appdata
             {
@@ -103,6 +105,7 @@ Shader "Unlit/Base"
             float4 _EffectsColor;
             float _EffectsEnable;
             float _SpecularRefineIntensity;
+            float _SpecularArrefineenable;
             float4 _EnvColor;
             float _EnvLightStrength;
             float _RimOffset;
@@ -119,9 +122,6 @@ Shader "Unlit/Base"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
-
-            TEXTURE2D(_LutMap);
-            SAMPLER(sampler_LutMap);
 
             TEXTURE2D(_RMOMap);
             SAMPLER(sampler_RMOMap);
@@ -141,157 +141,9 @@ Shader "Unlit/Base"
             TEXTURE2D(_PerObjectShadowMap);
             SAMPLER(sampler_PerObjectShadowMap);
 
-            TEXTURE2D(_SpecularRefineMap);
-            SAMPLER(sampler_SpecularRefineMap);
-
-            TEXTURE2D(_CameraDepthTexture);
-            SAMPLER(sampler_CameraDepthTexture);
-
             float4x4 _PerObjectShadowMatrix;
             float _PerObjectShadowBias;
             float _PerObjectShadowStrength;
-
-            float3 ApplyLut2D(TEXTURE2D_PARAM(_LutMap, sampler_LutMap), float3 originalColor, int lutSize)
-            {
-                float3 color = saturate(originalColor);
-                
-                // LUT贴图的实际尺寸: 宽度 = lutSize * lutSize, 高度 = lutSize  (例如32x32x32的LUT -> 贴图尺寸为 1024 x 32)
-                float maxIndex = (float)lutSize - 1.0;
-                
-                // Blue通道决定在哪两个切片之间插值
-                float blueIndex = color.b * maxIndex;
-                float blueFloor = floor(blueIndex);
-                float blueCeil = min(blueFloor + 1.0, maxIndex);
-                float blueFrac = blueIndex - blueFloor; // 两个切片之间的插值因子
-                
-                // 计算像素中心偏移，避免边缘采样问题  每个小格子在UV空间中的大小
-                float2 texelSize = 1.0 / float2((float)lutSize * (float)lutSize, (float)lutSize);
-                float2 halfTexel = 0.5 * texelSize;
-                
-                // 在每个切片内部，R对应X轴，G对应Y轴  UV范围需要从半个像素开始，到(1 - 半个像素)结束
-                //1.0 / lutSize：一张切片的完整宽度,texelSize.x：一个像素的宽度,相减：得到第一个像素中心到最后一个像素中心的距离
-                float innerU = halfTexel.x + color.r * (1.0 / (float)lutSize - texelSize.x);
-                float v = halfTexel.y + color.g * (1.0 - texelSize.y);
-                
-                // 第一个切片的U坐标（加上切片偏移）
-                float u1 = innerU + blueFloor / (float)lutSize;
-                // 第二个切片的U坐标
-                float u2 = innerU + blueCeil / (float)lutSize;
-                
-                // 采样两个相邻的Blue切片
-                float3 color1 = SAMPLE_TEXTURE2D_LOD(_LutMap, sampler_LutMap, float2(u1, v), 0).rgb;
-                float3 color2 = SAMPLE_TEXTURE2D_LOD(_LutMap, sampler_LutMap, float2(u2, v), 0).rgb;
-                
-                // 在两个切片之间线性插值
-                float3 lutColor = lerp(color1, color2, blueFrac);
-                
-                return lutColor;
-            }
-
-
-            // ----------------------- BRDF -----------------------
-            float D_DistributionGGX(float NDotH, float roughness)
-            {
-                float a2 = roughness * roughness;
-                float NDotH2 = NDotH * NDotH;
-                float numerator = a2;
-                float denominator = NDotH2 * (a2 - 1.0) + 1.0;
-                denominator = PI * denominator * denominator;
-                return numerator / max(denominator, 0.001);
-            }
-
-            float3 F_FrenelSchlick(float NdotV, float3 F0)
-            {
-                return F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
-            }
-
-            float GeometrySchlickGGX(float a, float roughness)
-            {
-                float r = roughness + 1.0;
-                float k = r * r / 8.0;
-                float numerator = a;
-                float denominator = a * (1.0 - k) + k;
-                return numerator / max(denominator, 0.001);
-            }
-
-            float G_GeometrySmith(float NdotV, float NdotL, float roughness)
-            {
-                float ggx1 = GeometrySchlickGGX(NdotV, roughness);
-                float ggx2 = GeometrySchlickGGX(NdotL, roughness);
-                return ggx1 * ggx2;
-            }
-
-            float3 GetSpecularRefine(float3 brdfSpecular, float metallic, float roughness, float NdotH)
-            {
-                //U：GGX 的 D 项（少了乘 PI），V：金属度/粗糙度
-                float roughness2 = roughness * roughness;
-                float denom = NdotH * NdotH * (roughness2 - 1.0) + 1.0;
-                float U = roughness2 / (denom * denom);
-                U = U * roughness2;
-                float V = (1.0 - metallic) * roughness;
-
-                float3 specularRefineMap = SAMPLE_TEXTURE2D(
-                    _SpecularRefineMap, sampler_SpecularRefineMap, float2(U, V)).rgb;
-
-                brdfSpecular *= specularRefineMap;
-                return brdfSpecular;
-            }
-
-            float3 EnvBRDFApprox( float3 SpecularColor, float Roughness, float NdotV )
-            {
-                // [ Lazarov 2013, "Getting More Physical in Call of Duty: Black Ops II" ]
-                // Adaptation to fit our G term.
-                const half4 c0 = { -1, -0.0275, -0.572, 0.022 };
-                const half4 c1 = { 1, 0.0425, 1.04, -0.04 };
-                half4 r = Roughness * c0 + c1;
-                half a004 = min( r.x * r.x, exp2( -9.28 * NdotV ) ) * r.x + r.y;
-                half2 AB = half2( -1.04, 1.04 ) * a004 + r.zw;
-
-                // Anything less than 2% is physically impossible and is instead considered to be shadowing
-                // Note: this is needed for the 'specular' show flag to work, since it uses a SpecularColor of 0
-                AB.y *= saturate( 50.0 * SpecularColor.g );
-
-                return SpecularColor * AB.x + AB.y;
-            }
-
-
-            float GetRimLightMask(float offset,float softness,float3 pos,float3 normal,float3 RimLightDir)
-            {
-                float NdotL = dot(normal,normalize(RimLightDir));
-                //通过物体在世界空间中的位置，控制边缘光出现在哪里
-                float rimPosMask = smoothstep(offset - softness,offset + softness ,pos.x);
-                //通过物体表面的朝向，控制哪些方向的表面能够产生边缘光
-                float rimDirMask = smoothstep(offset - softness,offset + softness ,NdotL);
-                float mask = rimPosMask * rimDirMask;
-                return mask;
-            }
-
-            float3 GetRimLightColor(float3 albedo,float3 posWS,float3 normalWS,float3 viewDir,float depthRimOffset,float depthRimIntensity,float depthRimLerp,float rimOffset,float power,float rimIntensity,
-                                   float shadowAtten,float ao,float mask,float3 rimColor)
-            {
-                //获取NoV边缘光：
-                float fresnel = saturate(pow(1-saturate(dot(normalWS,float3(viewDir.x + rimOffset,viewDir.y,viewDir.z))),power)*rimIntensity);
-                //获取深度边缘光：NdotV只能实现衣服、皮肤这些，像头发的边缘光看起来并不像是NoV来实现的，头发更像是深度边缘光；
-                float3 posVS = TransformWorldToView(posWS);
-                float3 normalVS = TransformWorldToViewDir(normalWS); 
-                float3 normalVSOffset = (posVS.xy + normalVS.xy * depthRimOffset, posVS.z);
-                float4 samplePositionCS = TransformWViewToHClip(float4(normalVSOffset,1));
-
-                float4 samplePositionVP = ComputeScreenPos(samplePositionCS);
-                samplePositionVP /= samplePositionVP.w;
-
-                float depth = samplePositionCS.z;
-                float linearEyeDepth = LinearEyeDepth(depth,_ZBufferParams);
-
-                float offsetDepth = SAMPLE_TEXTURE2D(_CameraDepthTexture,sampler_CameraDepthTexture,linearEyeDepth);
-                float linearEyeOffsetDepth = LinearEyeDepth(offsetDepth, _ZBufferParams);
-                float rimLightDepth = saturate(linearEyeOffsetDepth - linearEyeDepth) * depthRimIntensity;
-
-                float3 rimLightAbledo = albedo;
-                float rimLightRange = saturate(rimLightDepth + fresnel) * saturate(shadowAtten * ao) * mask;
-                float3 riamLightColor = rimLightAbledo * rimLightRange * rimColor.rgb;
-                return riamLightColor;
-            }
 
             v2f vert (appdata v)
             {
@@ -380,7 +232,7 @@ Shader "Unlit/Base"
                 float3 albedoColor_Light = pow(saturate(albedoColor), _AlbedoStrength);
                 float3 albedoColor_Dark = albedoColor_Light * _AlbedoDarkStrength;
                 #ifdef _APPLYLUTENABLE_ON
-                //LUT（颜色查找表）:根据当前颜色，查找经过艺术化调整后的新颜色
+                    //LUT（颜色查找表）:根据当前颜色，查找经过艺术化调整后的新颜色
                     albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength) * _AlbedoDarkStrength;
                 #endif
                 float grey = dot(albedoColor_Dark, float3(0.2126, 0.7152, 0.0722));
@@ -433,7 +285,7 @@ Shader "Unlit/Base"
                 // RimLight:终末地的边缘光并不是全身都有，且强度不统一
                 float rimMask = GetRimLightMask(_RimOffset,_RimSoftness,i.posWS,normalWS,_RimLightDir.xyz);
                 float3 rimColor = GetRimLightColor(albedoColor,i.posWS,normalWS,viewDir,_DepthRimOffset,_DepthRimIntensity,_DepthRimLerp,_FresnelRimOffset,_FresnelRimPower,_FresnelRimIntensity,
-                                                   light.shadowAttenuation,ao,rimMask,_RimColor);
+                                                   light.shadowAttenuation,ao,rimMask,_RimColor.rgb);
 
                 float3 finalColor = directLighting + indirectLighting + rimColor + emissiveColor + effectsColor;
                 return float4(finalColor, 1);

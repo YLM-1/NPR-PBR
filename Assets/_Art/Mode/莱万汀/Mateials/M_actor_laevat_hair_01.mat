@@ -21,10 +21,11 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_actor_laevat_hair_01
-  m_Shader: {fileID: 4800000, guid: 80837407ed0eb5f42b315090a760c08d, type: 3}
+  m_Shader: {fileID: 4800000, guid: e2e8f425f90e8e04d970d00e3bc4a62a, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _APPLYLUTENABLE_ON
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -36,6 +37,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _AnisotropicMap:
+        m_Texture: {fileID: 2800000, guid: 433971def90e00e4e9b165e32561406b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _BaseMap:
         m_Texture: {fileID: 2800000, guid: 8536640ec7ca0f74882558b7bdcce4ef, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -64,8 +69,16 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _HairLine:
+        m_Texture: {fileID: 2800000, guid: 75c22947ec48aa4488721485e7ba6953, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _HairMask:
+        m_Texture: {fileID: 2800000, guid: ed1dd586d11918a478e4d578e382912b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _LutMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: a00fd72b0ee258b4db6c2b525422c9a6, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -93,6 +106,10 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _RampMap:
+        m_Texture: {fileID: 2800000, guid: 2d13988ede45ac444b21393400d9a263, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RimLightMask:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -122,12 +139,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _AOStrength: 0.3
     - _AlbedoDarkSaturation: 1
-    - _AlbedoDarkStrength: 1
+    - _AlbedoDarkStrength: 0.7
     - _AlbedoStrength: 1
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _ApplyLutEnable: 0
+    - _AnisotropicOffset: 0.11
+    - _AnisotropicOffsetBack: 0.02
+    - _AnisotropicRange: 100
+    - _AnisotropicStrength: 0.04
+    - _ApplyLutEnable: 1
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BlendOp: 0
@@ -135,9 +157,12 @@ Material:
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
+    - _CutOffset: 0.201
+    - _CutOffsetBack: 0.205
     - _Cutoff: 0.5
     - _DepthRimIntensity: 1
     - _DepthRimLerp: 0.7
+    - _DepthRimOffset: 0.005
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
@@ -151,7 +176,7 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0.14142135
     - _GlossyReflections: 1
-    - _LutStrength: 0.7
+    - _LutStrength: 1
     - _Metallic: 0
     - _MetallicStrength: 1
     - _Mode: 0
@@ -160,11 +185,12 @@ Material:
     - _OutLineWidth: 0.02
     - _Parallax: 0.02
     - _QueueOffset: 0
-    - _RampStrength: 1
+    - _RampStrength: 0.2
     - _ReceiveShadows: 1
-    - _RimOffset: 1
+    - _RimOffset: 0
     - _RimSoftness: 1
     - _RoughnessStrength: 1
+    - _SSSRange: 1
     - _SampleGI: 0
     - _Smoothness: 0.14142135
     - _SmoothnessTextureChannel: 0
@@ -175,16 +201,22 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _UVSec: 0
+    - _UpLightOffset: 0.1
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _AlbedoColor: {r: 1, g: 1, b: 1, a: 1}
+    - _AlbedoColor: {r: 1, g: 0.9490196, b: 0.972549, a: 1}
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EffectsColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _EnvColor: {r: 1, g: 1, b: 1, a: 1}
+    - _EnvColor: {r: 2, g: 2, b: 2, a: 1}
+    - _HairLineColor: {r: 1, g: 0.87735844, b: 0.87735844, a: 1}
+    - _InsideSpecularColor: {r: 0.25882354, g: 0.17254902, b: 0.49019608, a: 0}
+    - _OuterSpecularColor: {r: 0.8901961, g: 0.84313726, b: 1, a: 0}
     - _RimColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimLightDir: {r: 0, g: 0, b: 0, a: 0}
+    - _SSSColor: {r: 1, g: 1, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _UpLightColor: {r: 0.9019608, g: 0.8745098, b: 0.8745098, a: 1}
   m_BuildTextureStacks: []
