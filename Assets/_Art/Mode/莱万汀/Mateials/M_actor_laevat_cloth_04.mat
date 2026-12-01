@@ -144,6 +144,7 @@ Material:
     - _Cutoff: 0.5
     - _DepthRimIntensity: 0.0005
     - _DepthRimLerp: 1
+    - _DepthRimOffset: 0.005
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0

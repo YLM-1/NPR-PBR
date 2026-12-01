@@ -218,10 +218,11 @@ Shader "Unlit/Hair"
                 // ----------------------- direct diffuse start -----------------------
                 albedoColor = lerp(albedoColor,albedoColor * _HairLineColor.rgb,hairLine);
                 float3 albedoColor_Light = pow(albedoColor,_AlbedoStrength);
-                float3 albedoColor_Dark = albedoColor_Light*_AlbedoDarkStrength;
+                float3 albedoColor_Dark = albedoColor_Light;
                 #ifdef _APPLYLUTENABLE_ON
-                albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength) * _AlbedoDarkStrength;
+                albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength);
                 #endif
+                albedoColor_Dark = albedoColor_Dark* _AlbedoDarkStrength;
                 float grey = dot(float3(0.2126, 0.7152, 0.0722),albedoColor_Dark);
                 albedoColor_Dark = lerp(grey,albedoColor_Dark,_AlbedoDarkSaturation);
 

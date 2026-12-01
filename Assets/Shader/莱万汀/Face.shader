@@ -2,6 +2,7 @@ Shader "Unlit/Face"
 {
     Properties
     {
+        [Header(Direct Albedo)]
         _BaseMap ("基础色贴图", 2D) = "white" {}
         _AlbedoColor("基础色",Color)= (1,1,1,1)
         _AlbedoStrength("基础色亮部强度",Range(0,10))= 1
@@ -155,10 +156,12 @@ Shader "Unlit/Face"
                 float4 AlbedoMap = SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv);
                 float3 albedoColor = AlbedoMap.rgb * _AlbedoColor.rgb;
                 float3 albedoColor_Light = pow(albedoColor,_AlbedoStrength);
-                float3 albedoColor_Dark = albedoColor_Light*_AlbedoDarkStrength;
+                float3 albedoColor_Dark = albedoColor_Light;
                 #ifdef _APPLYLUTENABLE_ON
-                albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength) * _AlbedoDarkStrength;
+                //基础部分和皮肤分别使用了两张Lut，主要作用于暗部的颜色校正。
+                albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength);
                 #endif
+                albedoColor_Dark = albedoColor_Dark * _AlbedoDarkStrength;
                 float grey = dot(float3(0.2126, 0.7152, 0.0722),albedoColor_Dark);
                 albedoColor_Dark = lerp(grey,albedoColor_Dark,_AlbedoDarkSaturation);
 
@@ -241,7 +244,7 @@ Shader "Unlit/Face"
                                                    _FresnelRimOffset, _FresnelRimPower, _FresnelRimIntensity,
                                                    light.shadowAttenuation, 1.0, combinedRimMask, _RimColor.rgb);
 
-                float3 finalColor = baseDiffuseLighting + specularColor + rimColor;
+                float3 finalColor = baseDiffuseLighting + specularColor;
                 return float4(finalColor, 1);
             }
             ENDHLSL

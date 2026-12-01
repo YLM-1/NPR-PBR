@@ -224,17 +224,19 @@ Shader "Unlit/Base"
 
                 // Ramp:这个A通道后续会拿来做亮暗颜色分层。
                 float rampUV = NdotL * 0.5 + 0.5;
+                //ramp图的rgb是颜色映射,w通道是NoL映射，后面会做亮暗分层
                 float4 rampColor = SAMPLE_TEXTURE2D(_RampMap, sampler_RampMap, float2(rampUV, 0.5));
                 rampColor.rgb =  lerp(float3(1.0, 1.0, 1.0), rampColor.rgb, _RampStrength);
 
                 // ----------------------- direct diffuse start -----------------------
                 //亮/暗基础色 + LUT
                 float3 albedoColor_Light = pow(saturate(albedoColor), _AlbedoStrength);
-                float3 albedoColor_Dark = albedoColor_Light * _AlbedoDarkStrength;
+                float3 albedoColor_Dark = albedoColor_Light;
                 #ifdef _APPLYLUTENABLE_ON
-                    //LUT（颜色查找表）:根据当前颜色，查找经过艺术化调整后的新颜色
-                    albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength) * _AlbedoDarkStrength;
+                //LUT（颜色查找表）:根据当前颜色，查找经过艺术化调整后的新颜色,这里主要用在皮肤
+                    albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength);
                 #endif
+                albedoColor_Dark = albedoColor_Dark*_AlbedoDarkStrength;
                 float grey = dot(albedoColor_Dark, float3(0.2126, 0.7152, 0.0722));
                 albedoColor_Dark = lerp(grey.xxx, albedoColor_Dark, _AlbedoDarkSaturation);
 
