@@ -2,6 +2,7 @@ Shader "Unlit/Face"
 {
     Properties
     {
+        [Space]
         [Header(Direct Albedo)]
         _BaseMap ("基础色贴图", 2D) = "white" {}
         _AlbedoColor("基础色",Color)= (1,1,1,1)
@@ -12,10 +13,17 @@ Shader "Unlit/Face"
         _LutMap("LUT贴图",2D)="white"{}
         _LutStrength("LUT强度",Range(0,1))= 1
 
+        [Space]
+        [Header(Face)]
+        _SDFMap("SDF贴图",2D) = "white"{}
+        _SDFSoftness("SDF硬度",Float) = 0.2
         _FaceMask("脸部遮罩",2D) = "white"{}
         _SpecularIntensity("高光强度",Range(0,2)) = 1
         [HDR]_SpecularColor("高光颜色",Color) = (1,1,1,1)
+        _LipMask("嘴唇高光遮罩贴图",2D) = "white"{}
 
+        [Space]
+        [Header(Rim)]
         [HDR]_RimColor("边缘光颜色",Color) = (1,1,1,1)
         _DepthRimLerp("边缘光混合",Range(0,1)) = 0.7
         _DepthRimIntensity("边缘光深度差强度",Range(0,1))=1
@@ -25,20 +33,15 @@ Shader "Unlit/Face"
         _FresnelRimIntensity("边缘补光强度",Range(0,1))=1
         _RimOffset("遮罩偏移", Range(-1.0, 1.0)) = 1.0
         _RimSoftness("遮罩软硬", Range(0.0, 1.0)) = 1.0
-        _RimLightMask("Rim Light Mask", 2D) = "white" {}
         _RimLightDir("边缘光方向",Vector) = (0,0,0,0)
 
-
+        [Space]
+        [Header(Base Map)]
         _RampMap("Ramp贴图",2D) = "white"{}
         _RampStrength("Ramp强度", Range(0.0, 1.0)) = 1.0
 
         _SSSColor("sss的颜色",Color) = (1,1,1,1)
         _SSSRange("sss范围",Range(0,1)) = 1
-
-        _SDFMap("SDF贴图",2D) = "white"{}
-        _SDFSoftness("SDF硬度",Float) = 0.2
-
-        _LipMask("嘴唇高光遮罩贴图",2D) = "white"{}
     }
     SubShader
     {
@@ -115,9 +118,6 @@ Shader "Unlit/Face"
 
             TEXTURE2D(_RampMap);
             SAMPLER(sampler_RampMap);
-
-            TEXTURE2D(_RimLightMask);
-            SAMPLER(sampler_RimLightMask);
 
             TEXTURE2D(_SDFMap);
             SAMPLER(sampler_SDFMap);
@@ -200,7 +200,7 @@ Shader "Unlit/Face"
                 float4 activeSDF = lerp(sdfRight,sdfLeft,LOR);
                 float softShadow = _SDFSoftness*0.5;
 
-                // SDF 阈值比较：SDF 值大于光照角度 = 阴影(0)，小于 = 亮(1)
+                // SDF 阈值比较：activeSDF这里存的是亮的阀值
                 // frontLit / backLit 都是“亮部系数”，1 = 亮，0 = 暗
                 float frontLit = 1.0 - smoothstep(max(sdf_dot - softShadow, 0.0), sdf_dot + softShadow, 1.0 - activeSDF.g);
                 float dotRemap = saturate(sdf_dot + 1.0);            // [-1,1] -> [0,1]
@@ -210,13 +210,12 @@ Shader "Unlit/Face"
                 float channelBlend = 1.0 - smoothstep(-softShadow, softShadow, sdf_dot);
                 float sdfLit = min(saturate(lerp(frontLit, backLit, channelBlend)), 1.0);
 
-                float sdfRampU = sdfLit * 0.5 + 0.5;
+                float sdfRampU = sdfLit;
                 float4 sdfRampColor = SAMPLE_TEXTURE2D(_RampMap, sampler_RampMap, float2(sdfRampU, 0.5));
                 sdfRampColor = lerp(1, sdfRampColor, _RampStrength);
                 float3 sdfDiffuseColor = lerp(albedoColor_Dark, albedoColor_Light, sdfLit) * sdfRampColor.rgb;
 
                 // ----------------------- Lambert direct diffuse start ----------------------
-                // Ramp:这个A通道后续会拿来做亮暗颜色分层。
                 float rampUV = NdotL * 0.5 + 0.5;
                 float4 rampColor = SAMPLE_TEXTURE2D(_RampMap, sampler_RampMap, float2(rampUV, 0.5));
                 rampColor.rgb =  lerp(float3(1.0, 1.0, 1.0), rampColor.rgb, _RampStrength);
@@ -229,16 +228,15 @@ Shader "Unlit/Face"
                 float lipOffset = dot(viewDir,faceRightDir)*0.05;
                 float lipMask = SAMPLE_TEXTURE2D(_LipMask,sampler_LipMask,float2(i.uv.x+lipOffset,i.uv.y)).r;
                 
-                float halfFaceMask = step(i.uv.x,0.5);//1:左，0为右
-                halfFaceMask = lerp(1-halfFaceMask,halfFaceMask,LOR);//高光只出现在被光照到的那半边脸，阴影半边不要高光。
+                float halfFaceMask = step(i.uv.x,0.5);
+                halfFaceMask = lerp(halfFaceMask,1 - halfFaceMask,LOR);
                 float fresnelMask = _SpecularIntensity * saturate(faceNoV - 0.75);//只有相机几乎正对脸时才有高光
                 specularMask = specularMask *halfFaceMask*fresnelMask*saturate(sdf_dot) + lipMask*2;
 
                 float3 specularColor = specularMask * _SpecularColor.rgb * light.color * light.shadowAttenuation;
 
                 // Rim
-                float rimMask = SAMPLE_TEXTURE2D(_RimLightMask, sampler_RimLightMask, i.uv).r;
-                float combinedRimMask = rimMask * GetRimLightMask(_RimOffset, _RimSoftness, i.posWS, normalWS, _RimLightDir.xyz);
+                float combinedRimMask = GetRimLightMask(_RimOffset, _RimSoftness, i.posWS, normalWS, _RimLightDir.xyz);
                 float3 rimColor = GetRimLightColor(albedoColor, i.posWS, normalWS, viewDir,
                                                    _DepthRimOffset, _DepthRimIntensity, _DepthRimLerp,
                                                    _FresnelRimOffset, _FresnelRimPower, _FresnelRimIntensity,

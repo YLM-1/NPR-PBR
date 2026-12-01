@@ -139,13 +139,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AOStrength: 0.2
+    - _AOStrength: 0.5
     - _AlbedoDarkSaturation: 1
     - _AlbedoDarkStrength: 0.7
     - _AlbedoStrength: 1
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _AnisotropicOffset: 0.11
+    - _AnisotropicOffset: 0.52
     - _AnisotropicOffsetBack: 0.02
     - _AnisotropicRange: 100
     - _AnisotropicStrength: 0.04
@@ -215,7 +215,7 @@ Material:
     - _InsideSpecularColor: {r: 0.25882354, g: 0.17254902, b: 0.49019608, a: 0}
     - _OuterSpecularColor: {r: 0.8901961, g: 0.84313726, b: 1, a: 0}
     - _RimColor: {r: 1, g: 1, b: 1, a: 1}
-    - _RimLightDir: {r: 0, g: 0, b: 0, a: 0}
+    - _RimLightDir: {r: 1, g: 0, b: 0, a: 0}
     - _SSSColor: {r: 1, g: 1, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _UpLightColor: {r: 0.9019608, g: 0.8745098, b: 0.8745098, a: 1}

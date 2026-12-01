@@ -128,6 +128,7 @@ float3 GetRimLightColor(float3 albedo,float3 posWS,float3 normalWS,float3 viewDi
 {
     //获取NoV边缘光：
     float fresnel = saturate(pow(1-saturate(dot(normalWS,float3(viewDir.x + rimOffset,viewDir.y,viewDir.z))),power)*rimIntensity);
+    
     //获取深度边缘光：NdotV只能实现衣服、皮肤这些，像头发的边缘光看起来并不像是NoV来实现的，头发更像是深度边缘光；
     float3 posVS = TransformWorldToView(posWS);
     float3 normalVS = TransformWorldToViewDir(normalWS); 
@@ -138,7 +139,9 @@ float3 GetRimLightColor(float3 albedo,float3 posWS,float3 normalWS,float3 viewDi
     samplePositionVP /= samplePositionVP.w;
 
     float4 positionCS = TransformWViewToHClip(posVS);
-    float depth = positionCS.z / positionCS.w;
+    float2 positionVP = ComputeScreenPos(positionCS);
+    float depth = positionCS.z / positionCS.w;//物体深度，可算透明物体
+    //depth = SAMPLE_TEXTURE2D(_CameraDepthTexture, sampler_CameraDepthTexture, positionVP).r;//场景深度，不透明物体
     float linearEyeDepth = LinearEyeDepth(depth, _ZBufferParams);
 
     float offsetDepth = SAMPLE_TEXTURE2D(_CameraDepthTexture, sampler_CameraDepthTexture, samplePositionVP.xy).r;

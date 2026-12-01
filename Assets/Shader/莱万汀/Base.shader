@@ -2,6 +2,8 @@ Shader "Unlit/Base"
 {
     Properties
     {
+        [Space]
+        [Header(Direct Diffuse)]
         _BaseMap ("基础色贴图", 2D) = "white" {}
         _AlbedoColor("基础色",Color)= (1,1,1,1)
         _AlbedoStrength("基础色亮部强度",Range(0,10))= 1
@@ -11,13 +13,19 @@ Shader "Unlit/Base"
         _LutMap("LUT贴图",2D)="white"{}
         _LutStrength("LUT强度",Range(0,1))= 1
 
+        [Space]
+        [Header(Direct Specular)]
         [Toggle(_SPECULARREFINEENABLE_ON)] _SpecularArrefineenable("高光修正开关",int) = 0
         _SpecularRefineMap("高光修正贴图",2D) = "white"{}
         _SpecularRefineIntensity("高光修正强度",Range(0,1)) = 0.5
 
+        [Space]
+        [Header(Indirect Specular)]
         _EnvColor("环境光颜色", Color) = (1,1,1,1)
         _EnvLightStrength("环境强度", Range(0.0, 1.0)) = 1.0
 
+        [Space]
+        [Header(RimLight)]
         [HDR]_RimColor("边缘光颜色",Color) = (1,1,1,1)
         _DepthRimLerp("边缘光混合",Range(0,1)) = 0.7
         _DepthRimIntensity("边缘光深度差强度",Range(0,1))=1
@@ -29,6 +37,8 @@ Shader "Unlit/Base"
         _RimSoftness("遮罩软硬", Range(0.0, 1.0)) = 1.0
         _RimLightDir("边缘光方向",Vector) = (0,0,0,0)
 
+        [Space]
+        [Header(Base Map)]
         _RMOMap("RMO贴图", 2D) = "white" {}
         _MetallicStrength("金属度强度",Float)= 1
         _RoughnessStrength("粗糙度强度",Float)= 1
@@ -138,12 +148,9 @@ Shader "Unlit/Base"
             TEXTURE2D(_EffectsMap);
             SAMPLER(sampler_EffectsMap);
 
-            TEXTURE2D(_PerObjectShadowMap);
-            SAMPLER(sampler_PerObjectShadowMap);
-
-            float4x4 _PerObjectShadowMatrix;
-            float _PerObjectShadowBias;
-            float _PerObjectShadowStrength;
+            TEXTURE2D(_PerObjectScreenSpaceShadowMap);
+            SAMPLER(sampler_PerObjectScreenSpaceShadowMap);
+            float _PerObjectShadowEnabled;
 
             v2f vert (appdata v)
             {
@@ -198,21 +205,10 @@ Shader "Unlit/Base"
                     effectsColor = EffectsMap.rgb * _EffectsColor.rgb;
                 #endif
 
-                //shadow（逐物体阴影：世界坐标 → 光源裁剪空间 → 对比深度）
-                float3 shadow = 1;
-                if (_PerObjectShadowStrength > 0.001)
-                {
-                    float4 shadowCS = mul(_PerObjectShadowMatrix, float4(i.posWS, 1.0));
-                    float3 shadowNDC = shadowCS.xyz / shadowCS.w;
-                    float2 shadowUV = shadowNDC.xy * 0.5 + 0.5;
-
-                    float storedDepth = SAMPLE_TEXTURE2D(_PerObjectShadowMap, sampler_PerObjectShadowMap, shadowUV).r;
-                    bool inside = all(shadowUV >= 0.0) && all(shadowUV <= 1.0);
-                    bool occluded = inside && (shadowNDC.z - _PerObjectShadowBias > storedDepth);
-
-                    shadow = occluded ? 0.0 : 1.0;
-                    shadow = lerp(float3(1.0, 1.0, 1.0), shadow, _PerObjectShadowStrength);
-                }
+                //shadow（逐物体阴影：屏幕空间阴影图已经在 Volume Pass 里算好）
+                float2 perObjectShadowUV = i.screenPos.xy / i.screenPos.w;
+                float perObjectShadow = SAMPLE_TEXTURE2D(_PerObjectScreenSpaceShadowMap, sampler_PerObjectScreenSpaceShadowMap, perObjectShadowUV).r;
+                perObjectShadow = lerp(1.0, perObjectShadow, _PerObjectShadowEnabled);
 
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.posWS.xyz));//阴影贴图是从光源视角生成的，所以我们需要把posWS转换到光源对应的阴影空间。
                 float3 viewDir = normalize(_WorldSpaceCameraPos.xyz-i.posWS.xyz);
@@ -244,7 +240,7 @@ Shader "Unlit/Base"
                 float3 brdfDiffuse_Light = kd*albedoColor_Light;
                 float3 brdfDiffuse_Dark = kd*albedoColor_Dark;
 
-                float lightAndDarkRamp = min(min(shadow.r, ao), rampColor.a);
+                float lightAndDarkRamp = min(min(perObjectShadow, ao), rampColor.a);
                 float3 brdfDiffuse  = lerp(brdfDiffuse_Dark,brdfDiffuse_Light,lightAndDarkRamp)*rampColor.rgb;
                 float3 baseDiffuseLighting = brdfDiffuse * INV_PI * NdotL* light.shadowAttenuation;
 

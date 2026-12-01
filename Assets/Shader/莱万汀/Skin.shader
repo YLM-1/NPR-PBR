@@ -2,6 +2,8 @@ Shader "Unlit/Skin"
 {
     Properties
     {
+        [Space]
+        [Header(Direct Diffuse)]
         _BaseMap ("基础色贴图", 2D) = "white" {}
         _AlbedoColor("基础色",Color)= (1,1,1,1)
         _AlbedoStrength("基础色亮部强度",Range(0,10))= 1
@@ -11,6 +13,19 @@ Shader "Unlit/Skin"
         _LutMap("LUT贴图",2D)="white"{}
         _LutStrength("LUT强度",Range(0,1))= 1
 
+        [Space]
+        [Header(Base Map)]
+        _NormalMap ("法线贴图",2D) = "bump"{}
+        _NormalStrength("法线强度",Range(0,1)) = 1
+
+        _RampMap("Ramp贴图",2D) = "white"{}
+        _RampStrength("Ramp强度", Range(0.0, 1.0)) = 1.0
+
+        _SSSColor("sss的颜色",Color) = (1,1,1,1)
+        _SSSRange("sss范围",Range(0,1)) = 1
+
+        [Space]
+        [Header(Rim)]
         [HDR]_RimColor("边缘光颜色",Color) = (1,1,1,1)
         _DepthRimLerp("边缘光混合",Range(0,1)) = 0.7
         _DepthRimIntensity("边缘光深度差强度",Range(0,1))=1
@@ -22,15 +37,6 @@ Shader "Unlit/Skin"
         _RimSoftness("遮罩软硬", Range(0.0, 1.0)) = 1.0
         _RimLightMask("Rim Light Mask", 2D) = "white" {}
         _RimLightDir("边缘光方向",Vector) = (0,0,0,0)
-
-        _NormalMap ("法线贴图",2D) = "bump"{}
-        _NormalStrength("法线强度",Range(0,1)) = 1
-
-        _RampMap("Ramp贴图",2D) = "white"{}
-        _RampStrength("Ramp强度", Range(0.0, 1.0)) = 1.0
-
-        _SSSColor("sss的颜色",Color) = (1,1,1,1)
-        _SSSRange("sss范围",Range(0,1)) = 1
 
     }
     SubShader
@@ -156,12 +162,14 @@ Shader "Unlit/Skin"
                 float4 rampColor = SAMPLE_TEXTURE2D(_RampMap, sampler_RampMap, float2(rampUV, 0.5));
                 rampColor.rgb =  lerp(float3(1.0, 1.0, 1.0), rampColor.rgb, _RampStrength);
 
+                //----------------- Diffuse -----------------
                 float3 albedoColor_Light = pow(albedoColor,_AlbedoStrength);
-                float3 albedoColor_Dark = albedoColor_Light*_AlbedoDarkStrength;
+                float3 albedoColor_Dark = albedoColor_Light;
 
                 #ifdef _APPLYLUTENABLE_ON
-                albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength) * _AlbedoDarkStrength;
+                albedoColor_Dark = lerp(albedoColor, ApplyLut2D(TEXTURE2D_ARGS(_LutMap, sampler_LutMap), albedoColor, 32), _LutStrength);
                 #endif
+                albedoColor_Dark = albedoColor_Dark * _AlbedoDarkStrength;
 
                 float grey = dot(float3(0.2126, 0.7152, 0.0722),albedoColor_Dark);
                 albedoColor_Dark = lerp(grey,albedoColor_Dark,_AlbedoDarkSaturation);

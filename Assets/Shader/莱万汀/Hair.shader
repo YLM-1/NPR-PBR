@@ -2,6 +2,8 @@ Shader "Unlit/Hair"
 {
     Properties
     {
+        [Space]
+        [Header(Direct Diffuse)]
         _BaseMap ("基础色贴图", 2D) = "white" {}
         _AlbedoColor("基础色",Color)= (1,1,1,1)
         _AlbedoStrength("基础色亮部强度",Range(0,10))= 1
@@ -13,10 +15,14 @@ Shader "Unlit/Hair"
         _LutMap("LUT贴图",2D)="white"{}
         _LutStrength("LUT强度",Range(0,1))= 1
 
+        [Sapce]
+        [Header(Mask)]
         _HairMask("头发遮罩",2D) = "white"{}
         _HairLine("头发线条",2D) = "white"{}
         _HairLineColor("头发线条颜色",Color) = (1,1,1,1)
 
+        [Space]
+        [Header(Anisotropic)]
         _AnisotropicMap("各向异性贴图",2D) = "white"{}
         _AnisotropicStrength("Anisotropic Strength", Float) = 1.0
         _AnisotropicOffset("Anisotropic Offset", Float) = 0.0
@@ -270,6 +276,7 @@ Shader "Unlit/Hair"
               
                //Rim
                float combinedRimMask = GetRimLightMask(_RimOffset, _RimSoftness, i.posWS, normalWS, _RimLightDir.xyz);
+               float rimLightMask = saturate(max(0, dot(normalSoftWS, viewDir)));
                float3 rimColor = GetRimLightColor(albedoColor, i.posWS, normalWS, viewDir,
                                                     _DepthRimOffset, _DepthRimIntensity, _DepthRimLerp,
                                                     _FresnelRimOffset, _FresnelRimPower, _FresnelRimIntensity,

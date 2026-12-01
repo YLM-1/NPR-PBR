@@ -78,6 +78,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _OutLineMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _ParallaxMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -132,6 +136,7 @@ Material:
     - _Cutoff: 0.5
     - _DepthRimIntensity: 0.0005
     - _DepthRimLerp: 0.7
+    - _DepthRimOffset: 0.005
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
@@ -155,6 +160,10 @@ Material:
     - _NormalStrength: 1
     - _OcclusionStrength: 1
     - _OutLineWidth: 0.03
+    - _OutlineFarScale: 0.6
+    - _OutlineWidth: 0.1
+    - _OutlineWidthMapStrength: 1
+    - _OutlineZOffset: 0
     - _Parallax: 0.02
     - _QueueOffset: 0
     - _RampStrength: 0.2
@@ -181,6 +190,7 @@ Material:
     - _EffectsColor: {r: 2.1095588, g: 0.034490753, b: 0, a: 1}
     - _EmissionColor: {r: 8, g: 8, b: 8, a: 1}
     - _EnvColor: {r: 1, g: 1, b: 1, a: 0}
+    - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _RimColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimLightDir: {r: 1, g: 0, b: 0, a: 0}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}

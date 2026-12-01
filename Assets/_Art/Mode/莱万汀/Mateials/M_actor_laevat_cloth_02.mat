@@ -78,6 +78,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _OutLineMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _ParallaxMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -156,6 +160,10 @@ Material:
     - _NormalStrength: 1
     - _OcclusionStrength: 1
     - _OutLineWidth: 0.03
+    - _OutlineFarScale: 0.6
+    - _OutlineWidth: 0.2
+    - _OutlineWidthMapStrength: 1
+    - _OutlineZOffset: 0
     - _Parallax: 0.02
     - _QueueOffset: 0
     - _RampStrength: 0.2
@@ -182,6 +190,7 @@ Material:
     - _EffectsColor: {r: 13.766358, g: 0.43245107, b: 0, a: 1}
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
     - _EnvColor: {r: 1, g: 1, b: 1, a: 0}
+    - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _RimColor: {r: 10.537662, g: 13.621449, b: 14.259475, a: 1}
     - _RimLightDir: {r: 1, g: 0, b: 0, a: 0}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
