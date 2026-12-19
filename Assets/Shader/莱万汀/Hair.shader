@@ -248,6 +248,7 @@ Shader "Unlit/Hair"
                 float toonMask = lerp(1.0, rampColor.a, saturate(_ShadowStrength));
                 float3 diffuseColor = lerp(lerp(albedoColor_Dark,albedoColor_Light,toonMask)*rampColor.rgb,upLightColor,upNdotL);
                 float3 baseDiffuseLighting = diffuseColor * light.color;
+                //return float4(baseDiffuseLighting,1);
 
                 // ----------------------- direct specular start ----------------------
                 float  fresnelMask = saturate(dot(normalSoftWS,viewDir));
@@ -267,33 +268,33 @@ Shader "Unlit/Hair"
                 // 切口
                 float3 anisotropicCutOffset = normalSoftWS * (anisotropicNoise * _AnisotropicStrength + anisotropicOffsetLerp + cutOffsetLerp);
                 float specularCutRange = GetAnisotropicSpecular(normalSoftWS,halfDir, anisotropicCutOffset,_AnisotropicRange);
-                float cutSpecularMask = 1.0 - smoothstep(0.0, 0.1, specularCutRange);
+                float cutSpecularMask = 1- smoothstep(0.0, 0.1, specularCutRange);
                 specularMask = saturate(cutSpecularMask * fresnelMask * specularMask * (1.0 - hairLine));
 
                 //主高光
                 float3 anisotropicOffset = normalSoftWS * (anisotropicNoise * _AnisotropicStrength + anisotropicOffsetLerp);
                 float specularRange = GetAnisotropicSpecular(normalSoftWS, halfDir, anisotropicOffset, _AnisotropicRange);
-                return float4(specularRange.xxx,1);
                 
                 float3 baseSpecularLighting = specularMask*specularRange*lerp(_OuterSpecularColor.rgb,_InsideSpecularColor.rgb,hairFront); 
-               
-               // ----------------------- indirect diffuse start ----------------------
-               float3 environment = SampleSH(normalWS);
-               float3 indirectDiffuseLighting = saturate(environment * diffuseColor)*0.5;
+                //return float4(baseSpecularLighting,1);
+                // ----------------------- indirect diffuse start ----------------------
+                float3 environment = SampleSH(normalWS);
+                float3 indirectDiffuseLighting = saturate(environment * diffuseColor)*0.5;
 
-               // ----------------------- indirect specular start ----------------------
-               float3 specularLD = GlossyEnvironmentReflection(reflectDir, _RoughnessStrength, ao);
-               float3 specularDFG = EnvBRDFApprox(specularMask * specularRange, _RoughnessStrength, NdotV);
-               float3 indirectSpecularLighting = clamp(0.0, 10.0, specularLD) * specularDFG * _EnvColor.rgb * _EnvLightStrength;
-              
-               //Rim
-               float combinedRimMask = GetRimLightMask(_RimOffset, _RimSoftness, i.posWS, normalWS, _RimLightDir.xyz);
-               float rimLightMask = saturate(max(0, dot(normalSoftWS, viewDir)));
-               float3 rimColor = GetRimLightColor(albedoColor, i.posWS, normalWS, viewDir,
-                                                    _DepthRimOffset, _DepthRimIntensity, _DepthRimLerp,
-                                                    _FresnelRimOffset, _FresnelRimPower, _FresnelRimIntensity,
-                                                    perObjectShadow, 1.0, combinedRimMask, _RimColor.rgb);
+                // ----------------------- indirect specular start ----------------------
+                float3 specularLD = GlossyEnvironmentReflection(reflectDir, _RoughnessStrength, ao);
+                float3 specularDFG = EnvBRDFApprox(specularMask * specularRange, _RoughnessStrength, NdotV);
+                float3 indirectSpecularLighting = clamp(0.0, 10.0, specularLD) * specularDFG * _EnvColor.rgb * _EnvLightStrength;
+                
+                //Rim
+                float combinedRimMask = GetRimLightMask(_RimOffset, _RimSoftness, i.posWS, normalWS, _RimLightDir.xyz);
+                float rimLightMask = saturate(max(0, dot(normalSoftWS, viewDir)));
+                float3 rimColor = GetRimLightColor(albedoColor, i.posWS, normalWS, viewDir,
+                                                        _DepthRimOffset, _DepthRimIntensity, _DepthRimLerp,
+                                                        _FresnelRimOffset, _FresnelRimPower, _FresnelRimIntensity,
+                                                        perObjectShadow, 1.0, combinedRimMask, _RimColor.rgb);
                 float3 color = saturate((baseDiffuseLighting + baseSpecularLighting + indirectDiffuseLighting + indirectSpecularLighting + rimColor) * ao);
+                //color = saturate((baseDiffuseLighting + baseSpecularLighting + indirectDiffuseLighting + indirectSpecularLighting) *ao);
                 return float4(color,1);
             }
             ENDHLSL

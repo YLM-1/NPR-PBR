@@ -199,7 +199,7 @@ Material:
     - _HeadPosition: {r: 0, g: 0, b: 0, a: 0}
     - _RimColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimLightDir: {r: 1, g: 0, b: 0, a: 0}
-    - _SSSColor: {r: 0.91823894, g: 0.6669584, b: 0.6612475, a: 1}
+    - _SSSColor: {r: 1, g: 0.854475, b: 0.8522012, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _SpecularColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

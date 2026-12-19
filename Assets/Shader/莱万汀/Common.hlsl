@@ -150,6 +150,7 @@ float3 GetRimLightColor(float3 albedo,float3 posWS,float3 normalWS,float3 viewDi
     // return rimLightDepth;
     float3 rimLightAlbedo = lerp(0.25, albedo, depthRimLerp);
     float rimLightRange = saturate(rimLightDepth + fresnel) * saturate(shadowAtten * ao) * mask;
+    //return rimLightRange;
     return rimLightAlbedo * rimLightRange * rimColor;
 }
 

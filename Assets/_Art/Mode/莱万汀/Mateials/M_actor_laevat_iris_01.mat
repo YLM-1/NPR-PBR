@@ -161,7 +161,7 @@ Material:
     - _NormalStrength: 1
     - _OcclusionStrength: 1
     - _Parallax: 0.02
-    - _ParallaxDepth: 1
+    - _ParallaxDepth: 0.426
     - _QueueOffset: 0
     - _RampStrength: 1
     - _ReceiveShadows: 1
@@ -188,7 +188,7 @@ Material:
     - _EffectsColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _EnvColor: {r: 1, g: 1, b: 1, a: 1}
-    - _RefMatCapColor: {r: 1, g: 0, b: 0.86111116, a: 1}
+    - _RefMatCapColor: {r: 0.84276724, g: 0, b: 0.72709346, a: 1}
     - _RimColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimLightDir: {r: 0, g: 0, b: 0, a: 0}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}

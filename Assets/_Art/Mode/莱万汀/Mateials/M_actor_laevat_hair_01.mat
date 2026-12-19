@@ -145,10 +145,10 @@ Material:
     - _AlbedoStrength: 1
     - _AlphaClip: 0
     - _AlphaToMask: 0
-    - _AnisotropicOffset: 0.52
-    - _AnisotropicOffsetBack: 0.02
-    - _AnisotropicRange: 100
-    - _AnisotropicStrength: 0.04
+    - _AnisotropicOffset: 0.96
+    - _AnisotropicOffsetBack: 0.19
+    - _AnisotropicRange: 124
+    - _AnisotropicStrength: 0.5
     - _ApplyLutEnable: 1
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
@@ -157,12 +157,12 @@ Material:
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
-    - _CutOffset: 0.201
-    - _CutOffsetBack: 0.205
+    - _CutOffset: 0.28
+    - _CutOffsetBack: -0.24
     - _Cutoff: 0.5
     - _DepthRimIntensity: 1
     - _DepthRimLerp: 0.7
-    - _DepthRimOffset: 0.005
+    - _DepthRimOffset: 0.007
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
@@ -170,9 +170,9 @@ Material:
     - _EffectsEnable: 0
     - _EnvLightStrength: 1
     - _EnvironmentReflections: 1
-    - _FresnelRimIntensity: 1
-    - _FresnelRimOffset: 0.2
-    - _FresnelRimPower: 5
+    - _FresnelRimIntensity: 0
+    - _FresnelRimOffset: 0
+    - _FresnelRimPower: 0
     - _GlossMapScale: 1
     - _Glossiness: 0.14142135
     - _GlossyReflections: 1
@@ -211,11 +211,11 @@ Material:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EffectsColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _EnvColor: {r: 0.7490195, g: 0, b: 0, a: 1}
-    - _HairLineColor: {r: 1, g: 0.87735844, b: 0.87735844, a: 1}
-    - _InsideSpecularColor: {r: 0.25882354, g: 0.17254902, b: 0.49019608, a: 0}
+    - _EnvColor: {r: 1.9119493, g: 0.16233501, b: 0.16233501, a: 1}
+    - _HairLineColor: {r: 1, g: 0.81446534, b: 0.81446534, a: 1}
+    - _InsideSpecularColor: {r: 3.030334, g: 0, b: 0.20625296, a: 0.039215688}
     - _OuterSpecularColor: {r: 0.8901961, g: 0.84313726, b: 1, a: 0}
-    - _RimColor: {r: 1, g: 1, b: 1, a: 1}
+    - _RimColor: {r: 2, g: 1.2641507, b: 1.2641507, a: 1}
     - _RimLightDir: {r: 1, g: 0, b: 0, a: 0}
     - _SSSColor: {r: 1, g: 1, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}

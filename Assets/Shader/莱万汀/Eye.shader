@@ -120,10 +120,11 @@ Shader "Unlit/Eye"
                 float3 albedoColor = AlbedoMap.rgb * _AlbedoColor.rgb;
                 float albedoAlpha = AlbedoMap.a;
                 float3 specMask = SAMPLE_TEXTURE2D(_SpecularMask,sampler_SpecularMask,i.uv);
+                //return float4(specMask.xxx,1);
 
                 #ifdef _EYETYPE_EYEBALL
                 float3 viewDirWS = normalize(_WorldSpaceCameraPos.xyz - i.posWS);
-                float3 viewDirTS = normalize(mul(viewDirWS,TBN));
+                float3 viewDirTS = normalize(mul(viewDirWS,TBN));                                                                          
                 float2 parallaxUV = i.uv + viewDirTS.xy/viewDirTS.z*_ParallaxDepth*0.1;
                 parallaxUV = lerp(i.uv,parallaxUV,specMask);//只在高光点有视差
 
