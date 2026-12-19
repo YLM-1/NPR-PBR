@@ -56,10 +56,7 @@
     }
     SubShader
     {
-      Tags{
-            "RenderPipeline"="UniversalRenderPipeline"
-            "RenderType"="Opaque"
-          }
+      Tags{"RenderPipeline"="UniversalRenderPipeline" "RenderType"="Opaque"}
 
       HLSLINCLUDE
       #pragma multi_compile _MAIN_LIGHT_SHADOWS 
@@ -152,13 +149,16 @@
 
               //R:区分材质  G:光影(0=常暗 0.5=受光 1=常亮)  B:高光细节  A:Ramp枚举
               float4 lightMap=SAMPLE_TEXTURE2D(_LightMap,sampler_LightMap,i.uv0);
+              //return float4(lightMap.bbb,1);
 
               float lambert=dot(N,L);
               float gMask=smoothstep(0.2,0.3,lightMap.g);
               float halfLambert=smoothstep(0.0,_Grey,lambert+_Dark)*gMask;
               float brightMask=step(_Bright,halfLambert);
 
-              float rampRow;
+              //return float4(brightMask.xxx,1);
+
+              float rampRow;//皮肤落在第二行1，4，3，5，2
               rampRow=lerp(_RampMapRow4,_RampMapRow3,step(lightMap.a,0.85));
               rampRow=lerp(rampRow,_RampMapRow2,step(lightMap.a,0.60));
               rampRow=lerp(rampRow,_RampMapRow1,step(lightMap.a,0.40));
@@ -169,12 +169,13 @@
 
               float isDay=_DayorNight;
 
-              float3 rampColor=lerp(
-                                    SAMPLE_TEXTURE2D_LOD(_RampTex,sampler_RampTex,float2(halfLambert,nightV),0).rgb,
+              float3 rampColor=lerp(SAMPLE_TEXTURE2D_LOD(_RampTex,sampler_RampTex,float2(halfLambert,nightV),0).rgb,
                                     SAMPLE_TEXTURE2D_LOD(_RampTex,sampler_RampTex,float2(halfLambert,dayV),0).rgb,isDay);
-
+            
+              //ramp负责阴影颜色，只有阴影区域才用到ramp贴图
               float3 shaded=lerp(rampColor,halfLambert.xxx,brightMask);
               float3 diffuse=baseMap.rgb*shaded;
+              //return float4(diffuse,1);
               #if _USE_RAMP_SHADOW
                   float3 finalLightColor=diffuse;
               #else
@@ -187,8 +188,7 @@
               spec*=lightMap.r;
               spec*=lightMap.b;
               float3 specColor=spec*baseMap.rgb;//元神高光部分是固有色，所以要乘BaseColor
-              float specMask=brightMask; //只有亮面才有高光
-              specColor= specColor*specMask;
+              specColor= specColor*brightMask;//只有亮面才有高光
     
               // Metallic
               float metallicMask=0;
@@ -196,12 +196,13 @@
               #if _USE_METALLIC
               {
                   metallicMask=1-step(lightMap.r,0.9);//遮罩区分1金属，0非金属
-                  float2 matmapUV=i.viewNormal.xy*0.5+0.5;
+                  float2 matmapUV = i.viewNormal.xy*0.5+0.5;
                   matmapColor=SAMPLE_TEXTURE2D(_MetallicMatcap,sampler_MetallicMatcap,matmapUV);
                   matmapColor=lerp(_MetallicColor,baseMap.rgb,matmapColor);//游戏里的金属的边缘会反射一个类似环境色的颜色
                   matmapColor=lerp(0,matmapColor,metallicMask);
               }
               #endif
+              //return float4(matmapColor,1);
              
               //Fresnel
               float3 fresnelColor=0;
@@ -247,7 +248,7 @@
               o.worldPos=TransformObjectToWorld(v.vertex.xyz);
               o.uv0=v.uv0;
               o.worldNormal=TransformObjectToWorldNormal(v.normal);
-              float3 viewNormal = mul((float3x3)GetWorldToViewMatrix(), o.worldNormal);
+              float3 viewNormal = TransformWorldToViewDir(o.worldNormal);
               o.viewNormal=normalize(viewNormal);
               return o; 
           }
@@ -307,17 +308,18 @@
 
             float4 pos = TransformObjectToHClip(v.vertex.xyz);
 
-            // 切线 → 观察空间 → NDC 外扩方向
-            float3 viewNormal = mul((float3x3)UNITY_MATRIX_IT_MV, v.tangent.xyz);
-            float3 ndcNormal = normalize(mul((float3x3)UNITY_MATRIX_P, float4(viewNormal, 0.0))) * pos.w;
+            // 切线 → 观察空间 → 裁剪外扩方向
+            float3 worldNormal = TransformObjectToWorldDir(v.tangent.xyz);
+            float3 viewNormal = TransformWorldToViewDir(worldNormal);
+            float3 clipNormal = normalize(mul((float3x3)UNITY_MATRIX_P, float4(viewNormal, 0.0))) * pos.w;
 
             // 宽高比修正，保证左右和上下描边一样粗
             float4 nearUpperRight = mul(unity_CameraInvProjection, float4(1, 1, UNITY_NEAR_CLIP_VALUE, _ProjectionParams.y));
             float aspect = abs(nearUpperRight.y / nearUpperRight.x);
-            ndcNormal.x *= aspect;
+            clipNormal.x *= aspect;
 
             // 裁剪空间外扩（屏幕宽度恒定，不随距离变细）
-            pos.xy += 0.01 * _OutLineWidth * ndcNormal.xy * v.color.a;
+            pos.xy += 0.01 * _OutLineWidth * clipNormal.xy * v.color.a;
 
             o.posCS = pos;
             return o;
@@ -379,25 +381,25 @@
              // 将阴影的世界空间顶点位置转换为适合阴影投射的裁剪空间位置
              float4 GetShadowPositionHClip(appdata input)
             {
-            float3 positionWS = TransformObjectToWorld(input.vertex.xyz); // 将本地空间顶点坐标转换为世界空间顶点坐标
-            float3 normalWS = TransformObjectToWorldNormal(input.normal); // 将本地空间法线转换为世界空间法线
+                float3 positionWS = TransformObjectToWorld(input.vertex.xyz); // 将本地空间顶点坐标转换为世界空间顶点坐标
+                float3 normalWS = TransformObjectToWorldNormal(input.normal); // 将本地空间法线转换为世界空间法线
 
-            #if _CASTING_PUNCTUAL_LIGHT_SHADOW // 点光源
-                 float3 lightDirectionWS = normalize(_LightPosition - positionWS); // 计算光源方向
-            #else // 平行光
-                  float3 lightDirectionWS = _LightDirection; // 使用预定义的光源方向
-             #endif
+                #if _CASTING_PUNCTUAL_LIGHT_SHADOW // 点光源
+                    float3 lightDirectionWS = normalize(_LightPosition - positionWS); // 计算光源方向
+                #else // 平行光
+                    float3 lightDirectionWS = _LightDirection; // 使用预定义的光源方向
+                #endif
 
-             float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS)); // 应用阴影偏移
+                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS)); // 应用阴影偏移
 
-             // 根据平台的Z缓冲区方向调整Z值
-             #if UNITY_REVERSED_Z // 反转Z缓冲区
-                 positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE); // 限制Z值在近裁剪平面以下
-             #else // 正向Z缓冲区
-                  positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE); // 限制Z值在远裁剪平面以上
-             #endif
+                // 根据平台的Z缓冲区方向调整Z值
+                #if UNITY_REVERSED_Z // 反转Z缓冲区
+                    positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE); // 限制Z值在近裁剪平面以下
+                #else // 正向Z缓冲区
+                    positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE); // 限制Z值在远裁剪平面以上
+                #endif
 
-              return positionCS; // 返回裁剪空间顶点坐标
+                return positionCS; // 返回裁剪空间顶点坐标
              }
 
             v2f vert(appdata v)

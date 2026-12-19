@@ -147,7 +147,7 @@ float3 GetRimLightColor(float3 albedo,float3 posWS,float3 normalWS,float3 viewDi
     float offsetDepth = SAMPLE_TEXTURE2D(_CameraDepthTexture, sampler_CameraDepthTexture, samplePositionVP.xy).r;
     float linearEyeOffsetDepth = LinearEyeDepth(offsetDepth, _ZBufferParams);
     float rimLightDepth = saturate(linearEyeOffsetDepth - linearEyeDepth) * depthRimIntensity;
-
+    // return rimLightDepth;
     float3 rimLightAlbedo = lerp(0.25, albedo, depthRimLerp);
     float rimLightRange = saturate(rimLightDepth + fresnel) * saturate(shadowAtten * ao) * mask;
     return rimLightAlbedo * rimLightRange * rimColor;

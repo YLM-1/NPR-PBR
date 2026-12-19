@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 925e8600883d47e45b9c719a3d73a2a3, type: 2}
+  m_SkyboxMaterial: {fileID: 0}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -333,7 +333,7 @@ Camera:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
+  m_ClearFlags: 2
   m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
@@ -522,13 +522,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.8392724, y: 0.012344524, z: 0.5434911, w: 0.009327258}
-  m_LocalPosition: {x: 3.597, y: 0.772, z: -1.599}
+  m_LocalRotation: {x: 0.8755135, y: 0.011655957, z: 0.48294592, w: 0.010174654}
+  m_LocalPosition: {x: -0.48, y: 0.77, z: -0.16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 179.872, y: -65.854004, z: -1.7680054}
+  m_LocalEulerAnglesHint: {x: 179.624, y: -57.768982, z: -1.7330017}
 --- !u!114 &410087042
 MonoBehaviour:
   m_ObjectHideFlags: 0

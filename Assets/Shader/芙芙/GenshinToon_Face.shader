@@ -114,6 +114,7 @@
               //采样贴图
               float4 baseMap=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv0);
               float4 shadowMask=SAMPLE_TEXTURE2D(_ShadowMask,sampler_ShadowMask,i.uv0);
+              //return float4(shadowMask.aaa,1);
 
               //lambert
               float3 color=baseMap.rgb;

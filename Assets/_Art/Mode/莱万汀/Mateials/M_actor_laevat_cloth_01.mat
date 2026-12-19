@@ -165,7 +165,7 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0.14142135
     - _GlossyReflections: 1
-    - _LutStrength: 0.2
+    - _LutStrength: 0.205
     - _Metallic: 0
     - _MetallicStrength: 1
     - _Mode: 0
@@ -184,6 +184,7 @@ Material:
     - _RimSoftness: 1
     - _RoughnessStrength: 1
     - _SampleGI: 0
+    - _ShadowStrength: 0.5
     - _Smoothness: 0.14142135
     - _SmoothnessTextureChannel: 0
     - _SpecularArrefineenable: 1

@@ -50,6 +50,8 @@ Shader "Unlit/Base"
         _RampMap("Ramp贴图",2D) = "white"{}
         _RampStrength("Ramp强度", Range(0.0, 1.0)) = 1.0
 
+        _ShadowStrength("阴影强度", Range(0, 1)) = 1
+
         _EmissionMap ("自发光贴图", 2D) = "white" {}
         [HDR]_EmissionColor("自发光颜色",Color)= (0,0,0,1)
 
@@ -78,6 +80,9 @@ Shader "Unlit/Base"
             #pragma shader_feature _EFFECTSENABLE_ON
             #pragma shader_feature _APPLYLUTENABLE_ON
             #pragma shader_feature _SPECULARREFINEENABLE_ON
+            #pragma shader_feature PER_OBJECT_SOFT_SHADOW
+
+            #include "PerObjectShadowMap.hlsl"
 
             struct appdata
             {
@@ -96,7 +101,6 @@ Shader "Unlit/Base"
                 float3 binormalWS : TEXCOORD2;
                 float3 normalWS : TEXCOORD3;
                 float3 posWS : TEXCOORD4;
-                float4 screenPos : TEXCOORD5;
             };
 
             CBUFFER_START(UnityPerMaterial)
@@ -128,6 +132,7 @@ Shader "Unlit/Base"
             float _DepthRimLerp;
             float _DepthRimIntensity;
             float4 _RimColor;
+            float _ShadowStrength;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);
@@ -148,10 +153,6 @@ Shader "Unlit/Base"
             TEXTURE2D(_EffectsMap);
             SAMPLER(sampler_EffectsMap);
 
-            TEXTURE2D(_PerObjectScreenSpaceShadowMap);
-            SAMPLER(sampler_PerObjectScreenSpaceShadowMap);
-            float _PerObjectShadowEnabled;
-
             v2f vert (appdata v)
             {
                 v2f o;
@@ -159,12 +160,11 @@ Shader "Unlit/Base"
                 o.uv.zw = v.uv1;
                 o.vertex = TransformObjectToHClip(v.vertex.xyz);
                 o.posWS = TransformObjectToWorld(v.vertex.xyz);
-                o.screenPos = ComputeScreenPos(o.vertex);
 
                 //TBN
                 float3 normalWS = TransformObjectToWorldNormal(v.normal);
                 float3 tangentWS = normalize(TransformObjectToWorldDir(v.tangent.xyz));
-                float3 binormalWS = cross(normalWS, tangentWS) * (v.tangent.w < 0.0 ? -1.0 : 1.0);
+                float3 binormalWS = cross(normalWS, tangentWS) * v.tangent.w;
 
                 o.normalWS = normalWS;
                 o.tangentWS = tangentWS;
@@ -198,18 +198,19 @@ Shader "Unlit/Base"
                 float4 EmissionMap = SAMPLE_TEXTURE2D(_EmissionMap,sampler_EmissionMap,i.uv.xy);
                 float3 emissiveColor = EmissionMap.rgb * _EmissionColor.rgb;
 
-                //Effects
+                //Effects:特效贴图
                 float3 effectsColor = 0.0;
                 #ifdef _EFFECTSENABLE_ON
                     float4 EffectsMap = SAMPLE_TEXTURE2D(_EffectsMap,sampler_EffectsMap,i.uv.zw);
                     effectsColor = EffectsMap.rgb * _EffectsColor.rgb;
                 #endif
 
-                //shadow（逐物体阴影：屏幕空间阴影图已经在 Volume Pass 里算好）
-                float2 perObjectShadowUV = i.screenPos.xy / i.screenPos.w;
-                float perObjectShadow = SAMPLE_TEXTURE2D(_PerObjectScreenSpaceShadowMap, sampler_PerObjectScreenSpaceShadowMap, perObjectShadowUV).r;
-                perObjectShadow = lerp(1.0, perObjectShadow, _PerObjectShadowEnabled);
-
+                //shadow（逐物体阴影：用世界坐标投到 PerObjectShadowCamera 那张阴影图里采样）
+                // 用几何/平滑法线算斜率偏移，避免法线贴图细节噪声把 bias 抖出麻点
+                float perObjectShadow = GetPerObjectShadow(i.posWS, normalize(i.normalWS));
+                // 调试：输出未乘 _ShadowStrength 的原始遮罩
+                //return float4(perObjectShadow.xxx,1);
+                perObjectShadow = lerp(1.0, perObjectShadow, saturate(_ShadowStrength));
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.posWS.xyz));//阴影贴图是从光源视角生成的，所以我们需要把posWS转换到光源对应的阴影空间。
                 float3 viewDir = normalize(_WorldSpaceCameraPos.xyz-i.posWS.xyz);
                 float3 halfDir = normalize(viewDir + light.direction);
@@ -220,9 +221,10 @@ Shader "Unlit/Base"
 
                 // Ramp:这个A通道后续会拿来做亮暗颜色分层。
                 float rampUV = NdotL * 0.5 + 0.5;
-                //ramp图的rgb是颜色映射,w通道是NoL映射，后面会做亮暗分层
+                //ramp图的rgb是颜色映射用来映射明暗交界部分,w通道是NoL映射，后面会做亮暗分层
                 float4 rampColor = SAMPLE_TEXTURE2D(_RampMap, sampler_RampMap, float2(rampUV, 0.5));
                 rampColor.rgb =  lerp(float3(1.0, 1.0, 1.0), rampColor.rgb, _RampStrength);
+                //return float4(rampColor.rgb,1);
 
                 // ----------------------- direct diffuse start -----------------------
                 //亮/暗基础色 + LUT
@@ -236,13 +238,13 @@ Shader "Unlit/Base"
                 float grey = dot(albedoColor_Dark, float3(0.2126, 0.7152, 0.0722));
                 albedoColor_Dark = lerp(grey.xxx, albedoColor_Dark, _AlbedoDarkSaturation);
 
-                float kd = 0.96*(1-metallic);//就算非金属依旧会有0.04的反射
+                float kd = 0.96*(1-metallic);//kd为漫反射系数，就算非金属依旧会有0.04的反射
                 float3 brdfDiffuse_Light = kd*albedoColor_Light;
                 float3 brdfDiffuse_Dark = kd*albedoColor_Dark;
 
-                float lightAndDarkRamp = min(min(perObjectShadow, ao), rampColor.a);
-                float3 brdfDiffuse  = lerp(brdfDiffuse_Dark,brdfDiffuse_Light,lightAndDarkRamp)*rampColor.rgb;
-                float3 baseDiffuseLighting = brdfDiffuse * INV_PI * NdotL* light.shadowAttenuation;
+                float toonMask = lerp(1.0, rampColor.a, saturate(_ShadowStrength));
+                float3 brdfDiffuse  = lerp(brdfDiffuse_Dark,brdfDiffuse_Light,toonMask)*rampColor.rgb;
+                float3 baseDiffuseLighting = brdfDiffuse * INV_PI * NdotL* light.color;
 
                 // ----------------------- direct specular start ----------------------
                 //计算F0 = m*F + (1-m)*F
@@ -259,13 +261,13 @@ Shader "Unlit/Base"
                 float3 numerator = d * g * f;
                 float denominator = max(4 * NdotV * NdotL, 0.001);
 
-                float3 baseSpecularLighting = numerator / denominator * light.color.rgb * light.shadowAttenuation;
+                float3 baseSpecularLighting = numerator / denominator * light.color.rgb;
 
                 float3 directLighting = baseDiffuseLighting + baseSpecularLighting;
 
                  // ----------------------- indirect diffuse start ----------------------
                 float3 SH = SampleSH(normalWS.xyz);
-                float3 indirectDiffuseLighting = saturate(SH*brdfDiffuse);
+                float3 indirectDiffuseLighting = saturate(SH*brdfDiffuse) * ao;
 
                 // ----------------------- indirect specular start ----------------------
                 //环境采样:获取环境反射光
@@ -281,12 +283,125 @@ Shader "Unlit/Base"
 
                 float3 indirectLighting = indirectDiffuseLighting+indirectSpecularLighting;
                 // RimLight:终末地的边缘光并不是全身都有，且强度不统一
+                //float3 posOS = TransformWorldToObject(float4(i.posWS,1));
                 float rimMask = GetRimLightMask(_RimOffset,_RimSoftness,i.posWS,normalWS,_RimLightDir.xyz);
                 float3 rimColor = GetRimLightColor(albedoColor,i.posWS,normalWS,viewDir,_DepthRimOffset,_DepthRimIntensity,_DepthRimLerp,_FresnelRimOffset,_FresnelRimPower,_FresnelRimIntensity,
                                                    light.shadowAttenuation,ao,rimMask,_RimColor.rgb);
-
+                //return float4(rimMask.xxx,1);
                 float3 finalColor = directLighting + indirectLighting + rimColor + emissiveColor + effectsColor;
                 return float4(finalColor, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags{"LightMode"="DepthNormals"}
+            ZWrite On
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex DepthNormalsVert
+            #pragma fragment DepthNormalsFrag
+
+            CBUFFER_START(UnityPerMaterial)
+            float4 _AlbedoColor;
+            float _AlbedoStrength;
+            float _AlbedoDarkStrength;
+            float _AlbedoDarkSaturation;
+            float _ApplyLutEnable;
+            float _LutStrength;
+            float _MetallicStrength;
+            float _RoughnessStrength;
+            float _OcclusionStrength;
+            float _NormalStrength;
+            float _RampStrength;
+            float4 _EmissionColor;
+            float4 _EffectsColor;
+            float _EffectsEnable;
+            float _SpecularRefineIntensity;
+            float _SpecularArrefineenable;
+            float4 _EnvColor;
+            float _EnvLightStrength;
+            float _RimOffset;
+            float _RimSoftness;
+            float4 _RimLightDir;
+            float _FresnelRimOffset;
+            float _FresnelRimPower;
+            float _FresnelRimIntensity;
+            float _DepthRimOffset;
+            float _DepthRimLerp;
+            float _DepthRimIntensity;
+            float4 _RimColor;
+            float _ShadowStrength;
+            CBUFFER_END
+
+            struct DepthNormalsAttributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+            };
+
+            struct DepthNormalsVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+            };
+
+            DepthNormalsVaryings DepthNormalsVert(DepthNormalsAttributes input)
+            {
+                DepthNormalsVaryings output;
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return output;
+            }
+
+            half4 DepthNormalsFrag(DepthNormalsVaryings input) : SV_Target
+            {
+                float3 normalWS = normalize(input.normalWS);
+                return half4(normalWS, 0.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "PerObjShadowCaster"
+            Tags { "LightMode" = "PerObjShadowCaster" }
+            ColorMask 0
+            ZTest Less
+            ZWrite On
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex PerObjShadowVert
+            #pragma fragment PerObjShadowFrag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            float4x4 _PerObjM_VP;
+
+            struct PerObjShadowAttributes
+            {
+                float4 positionOS : POSITION;
+            };
+
+            struct PerObjShadowVaryings
+            {
+                float4 positionCS : SV_POSITION;
+            };
+
+            PerObjShadowVaryings PerObjShadowVert(PerObjShadowAttributes IN)
+            {
+                PerObjShadowVaryings o;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                o.positionCS = mul(_PerObjM_VP, float4(posInputs.positionWS, 1));
+                return o;
+            }
+
+            void PerObjShadowFrag(PerObjShadowVaryings IN)
+            {
             }
             ENDHLSL
         }

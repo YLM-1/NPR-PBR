@@ -21,6 +21,8 @@ Shader "Unlit/Skin"
         _RampMap("Ramp贴图",2D) = "white"{}
         _RampStrength("Ramp强度", Range(0.0, 1.0)) = 1.0
 
+        _ShadowStrength("阴影强度", Range(0, 1)) = 1
+
         _SSSColor("sss的颜色",Color) = (1,1,1,1)
         _SSSRange("sss范围",Range(0,1)) = 1
 
@@ -61,6 +63,9 @@ Shader "Unlit/Skin"
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _SHADOWS_SOFT
+            #pragma shader_feature PER_OBJECT_SOFT_SHADOW
+
+            #include "PerObjectShadowMap.hlsl"
 
             struct appdata
             {
@@ -101,6 +106,7 @@ Shader "Unlit/Skin"
             float4 _RimColor;
             float _SSSRange;
             float4 _SSSColor;
+            float _ShadowStrength;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);
@@ -125,7 +131,7 @@ Shader "Unlit/Skin"
                 //TBN
                 float3 normalWS = TransformObjectToWorldNormal(v.normal);
                 float3 tangentWS = normalize(TransformObjectToWorldDir(v.tangent.xyz));
-                float3 binormalWS = cross(normalWS, tangentWS) * (v.tangent.w < 0.0 ? -1.0 : 1.0);
+                float3 binormalWS = cross(normalWS, tangentWS) * v.tangent.w ;
 
                 o.normalWS = normalWS;
                 o.tangentWS = tangentWS;
@@ -146,16 +152,24 @@ Shader "Unlit/Skin"
                 //Normal
                 float3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap,sampler_NormalMap,i.uv),_NormalStrength).rgb;
                 float3 normalWS = normalize(mul(TBN,normalTS));
+
+                // 逐物体阴影：用世界坐标采 PerObjectShadowCamera 那张阴影图
+                // 用几何法线算斜率偏移，避免法线贴图细节噪声把 bias 抖出麻点
+                float perObjectShadow = GetPerObjectShadow(i.posWS, normalize(i.normalWS));
+                // 调试：输出未乘 _ShadowStrength 的原始遮罩
+                //return float4(perObjectShadow.xxx,1);
+                perObjectShadow = lerp(1.0, perObjectShadow, saturate(_ShadowStrength));
                 
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.posWS.xyz));//阴影贴图是从光源视角生成的，所以我们需要把posWS转换到光源对应的阴影空间。
                 float3 viewDir = normalize(_WorldSpaceCameraPos.xyz-i.posWS.xyz);
                 float NdotL = saturate(dot(normalWS.xyz, light.direction));
                 float NdotV = saturate(dot(normalWS.xyz, viewDir));
 
-                //SSS
+                //SSS : 我的sss更多的是一种给基础色补色而并非真正的SSS效果
                 float sssArea = saturate(_SSSRange*(1 - NdotV));
                 float3 sssColor = lerp(float3(1,1,1),_SSSColor.rgb,sssArea);
                 albedoColor *= sssColor;
+                // return float4(sssArea.xxx,1);
 
                 // Ramp:这个A通道后续会拿来做亮暗颜色分层。
                 float rampUV = NdotL * 0.5 + 0.5;
@@ -174,8 +188,9 @@ Shader "Unlit/Skin"
                 float grey = dot(float3(0.2126, 0.7152, 0.0722),albedoColor_Dark);
                 albedoColor_Dark = lerp(grey,albedoColor_Dark,_AlbedoDarkSaturation);
 
-                float3 diffuseColor = lerp(albedoColor_Dark,albedoColor_Light,rampColor.a)*rampColor.rgb;
-                float3 baseDiffuseLighting = diffuseColor * light.color * light.shadowAttenuation;
+                float toonMask = lerp(1.0, rampColor.a, saturate(_ShadowStrength));
+                float3 diffuseColor = lerp(albedoColor_Dark,albedoColor_Light,toonMask)*rampColor.rgb;
+                float3 baseDiffuseLighting = diffuseColor * light.color;
 
                 //Rim
                 float rimMask = SAMPLE_TEXTURE2D(_RimLightMask, sampler_RimLightMask, i.uv).r;
@@ -183,10 +198,114 @@ Shader "Unlit/Skin"
                 float3 rimColor = GetRimLightColor(albedoColor, i.posWS, normalWS, viewDir,
                                                    _DepthRimOffset, _DepthRimIntensity, _DepthRimLerp,
                                                    _FresnelRimOffset, _FresnelRimPower, _FresnelRimIntensity,
-                                                   light.shadowAttenuation, 1.0, combinedRimMask, _RimColor.rgb);
+                                                   perObjectShadow, 1.0, combinedRimMask, _RimColor.rgb);
 
                 float3 finalColor = baseDiffuseLighting + rimColor;
                 return float4(finalColor, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags{"LightMode"="DepthNormals"}
+            ZWrite On
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex DepthNormalsVert
+            #pragma fragment DepthNormalsFrag
+
+            CBUFFER_START(UnityPerMaterial)
+            float4 _AlbedoColor;
+            float _AlbedoStrength;
+            float _AlbedoDarkStrength;
+            float _AlbedoDarkSaturation;
+            float _ApplyLutEnable;
+            float _LutStrength;
+            float _NormalStrength;
+            float _RampStrength;
+            float _RimOffset;
+            float _RimSoftness;
+            float4 _RimLightDir;
+            float _FresnelRimOffset;
+            float _FresnelRimPower;
+            float _FresnelRimIntensity;
+            float _DepthRimOffset;
+            float _DepthRimLerp;
+            float _DepthRimIntensity;
+            float4 _RimColor;
+            float _SSSRange;
+            float4 _SSSColor;
+            float _ShadowStrength;
+            CBUFFER_END
+
+            struct DepthNormalsAttributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+            };
+
+            struct DepthNormalsVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+            };
+
+            DepthNormalsVaryings DepthNormalsVert(DepthNormalsAttributes input)
+            {
+                DepthNormalsVaryings output;
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return output;
+            }
+
+            half4 DepthNormalsFrag(DepthNormalsVaryings input) : SV_Target
+            {
+                float3 normalWS = normalize(input.normalWS);
+                return half4(normalWS, 0.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "PerObjShadowCaster"
+            Tags { "LightMode" = "PerObjShadowCaster" }
+            ColorMask 0
+            ZTest Less
+            ZWrite On
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex PerObjShadowVert
+            #pragma fragment PerObjShadowFrag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            float4x4 _PerObjM_VP;
+
+            struct PerObjShadowAttributes
+            {
+                float4 positionOS : POSITION;
+            };
+
+            struct PerObjShadowVaryings
+            {
+                float4 positionCS : SV_POSITION;
+            };
+
+            PerObjShadowVaryings PerObjShadowVert(PerObjShadowAttributes IN)
+            {
+                PerObjShadowVaryings o;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                o.positionCS = mul(_PerObjM_VP, float4(posInputs.positionWS, 1));
+                return o;
+            }
+
+            void PerObjShadowFrag(PerObjShadowVaryings IN)
+            {
             }
             ENDHLSL
         }

@@ -140,7 +140,7 @@ Material:
     - _ClearCoatSmoothness: 0
     - _Cull: 2
     - _Cutoff: 0.5
-    - _DepthRimIntensity: 1
+    - _DepthRimIntensity: 0.469
     - _DepthRimLerp: 0.7
     - _DepthRimOffset: 0.005
     - _DetailAlbedoMapScale: 1
@@ -160,6 +160,7 @@ Material:
     - _Metallic: 0
     - _MetallicStrength: 1
     - _Mode: 0
+    - _NdotLInfluence: 0.15
     - _NormalStrength: 1
     - _OcclusionStrength: 1
     - _Parallax: 0.02
@@ -169,9 +170,10 @@ Material:
     - _RimOffset: -0.022
     - _RimSoftness: 0.5
     - _RoughnessStrength: 1
-    - _SDFSoftness: 1
+    - _SDFSoftness: 0.2
     - _SSSRange: 0.8
     - _SampleGI: 0
+    - _ShadowStrength: 0.5
     - _Smoothness: 0.14142135
     - _SmoothnessTextureChannel: 0
     - _SpecularArrefineenable: 0
@@ -197,7 +199,7 @@ Material:
     - _HeadPosition: {r: 0, g: 0, b: 0, a: 0}
     - _RimColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimLightDir: {r: 1, g: 0, b: 0, a: 0}
-    - _SSSColor: {r: 1, g: 0.8144999, b: 0.80817604, a: 1}
+    - _SSSColor: {r: 0.91823894, g: 0.6669584, b: 0.6612475, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _SpecularColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

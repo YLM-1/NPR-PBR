@@ -157,5 +157,96 @@ Shader "Unlit/Eye"
             ENDHLSL
         }
 
+        Pass
+        {
+            Name "DepthNormals"
+            Tags{"LightMode"="DepthNormals"}
+            ZWrite On
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex DepthNormalsVert
+            #pragma fragment DepthNormalsFrag
+
+            CBUFFER_START(UnityPerMaterial)
+            float4 _AlbedoColor;
+            float _AlbedoStrength;
+
+            float _ParallaxDepth;
+            float _EnvMatCapIntensity;
+            float4 _SpecularColor;
+            float _RefMatCapIntensity;
+            float4 _RefMatCapColor;
+            CBUFFER_END
+
+            struct DepthNormalsAttributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+            };
+
+            struct DepthNormalsVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+            };
+
+            DepthNormalsVaryings DepthNormalsVert(DepthNormalsAttributes input)
+            {
+                DepthNormalsVaryings output;
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return output;
+            }
+
+            half4 DepthNormalsFrag(DepthNormalsVaryings input) : SV_Target
+            {
+                float3 normalWS = normalize(input.normalWS);
+                return half4(normalWS, 0.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "PerObjShadowCaster"
+            Tags { "LightMode" = "PerObjShadowCaster" }
+            ColorMask 0
+            ZTest Less
+            ZWrite On
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex PerObjShadowVert
+            #pragma fragment PerObjShadowFrag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            float4x4 _PerObjM_VP;
+
+            struct PerObjShadowAttributes
+            {
+                float4 positionOS : POSITION;
+            };
+
+            struct PerObjShadowVaryings
+            {
+                float4 positionCS : SV_POSITION;
+            };
+
+            PerObjShadowVaryings PerObjShadowVert(PerObjShadowAttributes IN)
+            {
+                PerObjShadowVaryings o;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                o.positionCS = mul(_PerObjM_VP, float4(posInputs.positionWS, 1));
+                return o;
+            }
+
+            void PerObjShadowFrag(PerObjShadowVaryings IN)
+            {
+            }
+            ENDHLSL
+        }
+
     }
 }

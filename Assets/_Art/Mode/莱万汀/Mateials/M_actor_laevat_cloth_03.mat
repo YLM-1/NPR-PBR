@@ -119,6 +119,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _ShadowStrength: 0.5
     - _AlbedoDarkSaturation: 1
     - _AlbedoDarkStrength: 0.68
     - _AlbedoStrength: 1

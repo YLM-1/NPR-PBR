@@ -184,6 +184,7 @@ Material:
     - _RoughnessStrength: 1
     - _SSSRange: 0.65
     - _SampleGI: 0
+    - _ShadowStrength: 0.5
     - _Smoothness: 0.14142135
     - _SmoothnessTextureChannel: 0
     - _SpecularArrefineenable: 0

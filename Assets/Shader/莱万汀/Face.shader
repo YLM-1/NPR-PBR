@@ -17,6 +17,7 @@ Shader "Unlit/Face"
         [Header(Face)]
         _SDFMap("SDF贴图",2D) = "white"{}
         _SDFSoftness("SDF硬度",Float) = 0.2
+        _ShadowStrength("阴影强度", Range(0, 1)) = 1
         _FaceMask("脸部遮罩",2D) = "white"{}
         _SpecularIntensity("高光强度",Range(0,2)) = 1
         [HDR]_SpecularColor("高光颜色",Color) = (1,1,1,1)
@@ -65,6 +66,9 @@ Shader "Unlit/Face"
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _SHADOWS_SOFT
+            #pragma shader_feature PER_OBJECT_SOFT_SHADOW
+
+            #include "PerObjectShadowMap.hlsl"
 
             struct appdata
             {
@@ -107,6 +111,7 @@ Shader "Unlit/Face"
             float _SDFSoftness;
             float _SpecularIntensity;
             float4 _SpecularColor;
+            float _ShadowStrength;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);
@@ -152,9 +157,25 @@ Shader "Unlit/Face"
 
             float4 frag (v2f i) : SV_Target
             {
+                //Normal
+                float3 normalWS = i.normalWS;
+                
+                Light light = GetMainLight(TransformWorldToShadowCoord(i.posWS.xyz));//阴影贴图是从光源视角生成的，所以我们需要把posWS转换到光源对应的阴影空间。
+                float3 viewDir = normalize(_WorldSpaceCameraPos.xyz-i.posWS.xyz);
+                float NdotL = saturate(dot(normalWS.xyz, light.direction));
+                float NdotV = saturate(dot(normalWS.xyz, viewDir));
+                float3 lightDir = normalize(light.direction);
+
                 //Albedo
                 float4 AlbedoMap = SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv);
                 float3 albedoColor = AlbedoMap.rgb * _AlbedoColor.rgb;
+
+                //SSS
+                float sssArea = saturate(_SSSRange*(1 - NdotV));
+                float3 sssColor = lerp(float3(1,1,1),_SSSColor.rgb,sssArea);
+                albedoColor *= sssColor;
+                //return float4(albedoColor,1);
+
                 float3 albedoColor_Light = pow(albedoColor,_AlbedoStrength);
                 float3 albedoColor_Dark = albedoColor_Light;
                 #ifdef _APPLYLUTENABLE_ON
@@ -168,20 +189,6 @@ Shader "Unlit/Face"
                 //Mask
                 float4 faceMask = SAMPLE_TEXTURE2D(_FaceMask,sampler_FaceMask,i.uv);
                 float specularMask = faceMask.a;//这张图存的是脸部左右两边的边缘光
-
-                //Normal
-                float3 normalWS = i.normalWS;
-                
-                Light light = GetMainLight(TransformWorldToShadowCoord(i.posWS.xyz));//阴影贴图是从光源视角生成的，所以我们需要把posWS转换到光源对应的阴影空间。
-                float3 viewDir = normalize(_WorldSpaceCameraPos.xyz-i.posWS.xyz);
-                float NdotL = saturate(dot(normalWS.xyz, light.direction));
-                float NdotV = saturate(dot(normalWS.xyz, viewDir));
-                float3 lightDir = normalize(light.direction);
-
-                //SSS
-                float sssArea = saturate(_SSSRange*(1 - NdotV));
-                float3 sssColor = lerp(float3(1,1,1),_SSSColor.rgb,sssArea);
-                albedoColor *= sssColor;
 
                 // ----------------------- SDF direct diffuse start ----------------------
                 float3 faceForwardDir = normalize(_FaceForward);
@@ -198,52 +205,163 @@ Shader "Unlit/Face"
                 float sdf_dot = dot(facePlaneLightDir, faceForwardDir);//区分前后
                 float LOR = step(dot(facePlaneLightDir, faceRightDir), 0.0);//区分左右:1为左，0为右（规定以人物视角分左右）
                 float4 activeSDF = lerp(sdfRight,sdfLeft,LOR);
-                float softShadow = _SDFSoftness*0.5;
+                //return float4(activeSDF.ggg,1);
 
-                // SDF 阈值比较：activeSDF这里存的是亮的阀值
-                // frontLit / backLit 都是“亮部系数”，1 = 亮，0 = 暗
-                float frontLit = 1.0 - smoothstep(max(sdf_dot - softShadow, 0.0), sdf_dot + softShadow, 1.0 - activeSDF.g);
+                // SDF 软阈值比较：_SDFSoftness 控制边缘过渡宽度（0 接近硬边，越大越软）
+                float softShadow = max(_SDFSoftness * 0.5, 1e-4);
+                float frontLit = smoothstep(1.0 - sdf_dot - softShadow, 1.0 - sdf_dot + softShadow, activeSDF.g);
                 float dotRemap = saturate(sdf_dot + 1.0);            // [-1,1] -> [0,1]
-                float backLit  = 1.0 - smoothstep(dotRemap - softShadow, dotRemap + softShadow, 1.0 - activeSDF.r);
+                float backLit  = smoothstep(1.0 - dotRemap - softShadow, 1.0 - dotRemap + softShadow, activeSDF.r);
 
                 // 0 = 光在正面（用 frontLit），1 = 光在背面（用 backLit）
                 float channelBlend = 1.0 - smoothstep(-softShadow, softShadow, sdf_dot);
                 float sdfLit = min(saturate(lerp(frontLit, backLit, channelBlend)), 1.0);
+                float sdfMask = lerp(1.0, sdfLit, saturate(_ShadowStrength));
 
-                float sdfRampU = sdfLit;
+                // 逐物体阴影：用世界坐标采 PerObjectShadowCamera 那张阴影图
+                float perObjectShadow = GetPerObjectShadow(i.posWS, normalWS);
+                // 调试：输出未乘 _ShadowStrength 的原始遮罩
+                //return float4(perObjectShadow.xxx,1);
+                perObjectShadow = lerp(1.0, perObjectShadow, saturate(_ShadowStrength));
+
+                float sdfRampU = sdfMask;
                 float4 sdfRampColor = SAMPLE_TEXTURE2D(_RampMap, sampler_RampMap, float2(sdfRampU, 0.5));
                 sdfRampColor = lerp(1, sdfRampColor, _RampStrength);
-                float3 sdfDiffuseColor = lerp(albedoColor_Dark, albedoColor_Light, sdfLit) * sdfRampColor.rgb;
-
+                float3 sdfDiffuseColor = lerp(albedoColor_Dark, albedoColor_Light, sdfMask) * sdfRampColor.rgb;
+                // return float4(sdfDiffuseColor,1);
                 // ----------------------- Lambert direct diffuse start ----------------------
                 float rampUV = NdotL * 0.5 + 0.5;
                 float4 rampColor = SAMPLE_TEXTURE2D(_RampMap, sampler_RampMap, float2(rampUV, 0.5));
                 rampColor.rgb =  lerp(float3(1.0, 1.0, 1.0), rampColor.rgb, _RampStrength);
-                float3 NdotLDiffuseColor = lerp(albedoColor_Dark,albedoColor_Light,rampColor.a)*rampColor.rgb;
-                float3 diffuseColor = lerp(sdfDiffuseColor, NdotLDiffuseColor, 0.5);
+                float lambertMask = lerp(1.0, rampColor.a, saturate(_ShadowStrength));
+                float3 NdotLDiffuseColor = lerp(albedoColor_Dark,albedoColor_Light,lambertMask)*rampColor.rgb;
+                float3 diffuseColor = lerp(sdfDiffuseColor, NdotLDiffuseColor,0.4);
 
-                float3 baseDiffuseLighting = diffuseColor * light.color * light.shadowAttenuation;
+                float3 baseDiffuseLighting = diffuseColor * light.color ;
+                //return float4(diffuseColor,1);
 
                 //Rim + Specular
+                //嘴唇高光
                 float lipOffset = dot(viewDir,faceRightDir)*0.05;
                 float lipMask = SAMPLE_TEXTURE2D(_LipMask,sampler_LipMask,float2(i.uv.x+lipOffset,i.uv.y)).r;
+                lipMask *= 1 - step(sdf_dot,0);
                 
                 float halfFaceMask = step(i.uv.x,0.5);
                 halfFaceMask = lerp(halfFaceMask,1 - halfFaceMask,LOR);
                 float fresnelMask = _SpecularIntensity * saturate(faceNoV - 0.75);//只有相机几乎正对脸时才有高光
                 specularMask = specularMask *halfFaceMask*fresnelMask*saturate(sdf_dot) + lipMask*2;
 
-                float3 specularColor = specularMask * _SpecularColor.rgb * light.color * light.shadowAttenuation;
-
-                // Rim
-                float combinedRimMask = GetRimLightMask(_RimOffset, _RimSoftness, i.posWS, normalWS, _RimLightDir.xyz);
-                float3 rimColor = GetRimLightColor(albedoColor, i.posWS, normalWS, viewDir,
-                                                   _DepthRimOffset, _DepthRimIntensity, _DepthRimLerp,
-                                                   _FresnelRimOffset, _FresnelRimPower, _FresnelRimIntensity,
-                                                   light.shadowAttenuation, 1.0, combinedRimMask, _RimColor.rgb);
+                //return float4(specularMask.xxx,1);
+                float3 specularColor = specularMask * _SpecularColor.rgb * light.color;
 
                 float3 finalColor = baseDiffuseLighting + specularColor;
                 return float4(finalColor, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags{"LightMode"="DepthNormals"}
+            ZWrite On
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex DepthNormalsVert
+            #pragma fragment DepthNormalsFrag
+
+            CBUFFER_START(UnityPerMaterial)
+            float4 _AlbedoColor;
+            float _AlbedoStrength;
+            float _AlbedoDarkStrength;
+            float _AlbedoDarkSaturation;
+            float _ApplyLutEnable;
+            float _LutStrength;
+            float _RampStrength;
+            float _RimOffset;
+            float _RimSoftness;
+            float4 _RimLightDir;
+            float _FresnelRimOffset;
+            float _FresnelRimPower;
+            float _FresnelRimIntensity;
+            float _DepthRimOffset;
+            float _DepthRimLerp;
+            float _DepthRimIntensity;
+            float4 _RimColor;
+            float _SSSRange;
+            float4 _SSSColor;
+            float _SDFSoftness;
+            float _SpecularIntensity;
+            float4 _SpecularColor;
+            float _ShadowStrength;
+            CBUFFER_END
+
+            struct DepthNormalsAttributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+            };
+
+            struct DepthNormalsVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+            };
+
+            DepthNormalsVaryings DepthNormalsVert(DepthNormalsAttributes input)
+            {
+                DepthNormalsVaryings output;
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return output;
+            }
+
+            half4 DepthNormalsFrag(DepthNormalsVaryings input) : SV_Target
+            {
+                float3 normalWS = normalize(input.normalWS);
+                return half4(normalWS, 0.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "PerObjShadowCaster"
+            Tags { "LightMode" = "PerObjShadowCaster" }
+            ColorMask 0
+            ZTest Less
+            ZWrite On
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex PerObjShadowVert
+            #pragma fragment PerObjShadowFrag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            float4x4 _PerObjM_VP;
+
+            struct PerObjShadowAttributes
+            {
+                float4 positionOS : POSITION;
+            };
+
+            struct PerObjShadowVaryings
+            {
+                float4 positionCS : SV_POSITION;
+            };
+
+            PerObjShadowVaryings PerObjShadowVert(PerObjShadowAttributes IN)
+            {
+                PerObjShadowVaryings o;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                o.positionCS = mul(_PerObjM_VP, float4(posInputs.positionWS, 1));
+                return o;
+            }
+
+            void PerObjShadowFrag(PerObjShadowVaryings IN)
+            {
             }
             ENDHLSL
         }
