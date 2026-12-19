@@ -182,6 +182,7 @@ Material:
     - _Mode: 0
     - _NormalStrength: 1
     - _OcclusionStrength: 1
+    - _OutLineOffset: 0.335
     - _OutLineWidth: 0.02
     - _Parallax: 0.02
     - _QueueOffset: 0

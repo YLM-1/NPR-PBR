@@ -155,7 +155,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1b2c3d4e5f64789b0c1d2e3f4051627, type: 3}
   m_Name: PerObjShadowMap
   m_EditorClassIdentifier: 
-  m_Active: 1
+  m_Active: 0
   resolution: 4096
   depthBias: 0.001
   slopeBias: 0.001

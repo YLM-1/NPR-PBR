@@ -15,6 +15,9 @@ namespace PerObjectShadowUtil
 
     public class PerObjShadowMap : ScriptableRendererFeature
     {
+        private CustomRenderPass m_ScriptablePass;
+        [Space(20)]
+        public PerObjShadowMapResolution resolution = PerObjShadowMapResolution.High;
         class CustomRenderPass : ScriptableRenderPass
         {
             private RTHandle m_shadowMapRT;
@@ -120,10 +123,6 @@ namespace PerObjectShadowUtil
                 CommandBufferPool.Release(cmd);
             }
 
-            public override void OnCameraCleanup(CommandBuffer cmd)
-            {
-            }
-
             public void Dispose()
             {
                 m_shadowMapRT?.Release();
@@ -131,10 +130,6 @@ namespace PerObjectShadowUtil
             }
         }
 
-        private CustomRenderPass m_ScriptablePass;
-
-        [Space(20)]
-        public PerObjShadowMapResolution resolution = PerObjShadowMapResolution.High;
         public float depthBias = 0.002f;
         // 掠射角额外深度偏移（反向Z NDC 深度）：NdotL 越小加得越多，
         // 把曲面自身的自阴影交界线推回卡通暗部，消除腿/手臂上的锯齿自阴影边
