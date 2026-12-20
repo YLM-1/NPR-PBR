@@ -290,7 +290,7 @@ Shader "Unlit/Skin"
 
                 float toonMask = lerp(1.0, rampColor.a, saturate(_ShadowStrength));
                 float3 diffuseColor = lerp(albedoColor_Dark,albedoColor_Light,toonMask)*rampColor.rgb;
-                float3 baseDiffuseLighting = diffuseColor * light.color;
+                float3 baseDiffuseLighting = diffuseColor * light.color * perObjectShadow;
 
                 //Rim
                 float rimMask = SAMPLE_TEXTURE2D(_RimLightMask, sampler_RimLightMask, i.uv).r;
@@ -301,7 +301,7 @@ Shader "Unlit/Skin"
                                                    perObjectShadow, 1.0, combinedRimMask, _RimColor.rgb);
 
                 float3 finalColor = baseDiffuseLighting + rimColor;
-                return float4(1,1,1, 1);
+                return float4(finalColor, 1);
             }
             ENDHLSL
         }

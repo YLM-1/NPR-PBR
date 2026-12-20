@@ -288,13 +288,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 311543776}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: 0.116730094, y: 0.1058586, z: -0.14614762, w: 0.9766314}
+  m_LocalPosition: {x: 0.49, y: 1.169, z: 0.231}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 15.008, y: 10.297, z: -15.662}
 --- !u!114 &311543779
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -773,6 +773,21 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
+    - target: {fileID: -4808388565209060075, guid: 1335474caa2c47a4bb953220ae1f70d5,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4808388565209060075, guid: 1335474caa2c47a4bb953220ae1f70d5,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4808388565209060075, guid: 1335474caa2c47a4bb953220ae1f70d5,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -1897427919507164904, guid: 1335474caa2c47a4bb953220ae1f70d5,
         type: 3}
       propertyPath: m_Layer
@@ -847,6 +862,7 @@ PrefabInstance:
     m_RemovedGameObjects:
     - {fileID: -3098909594509016110, guid: 1335474caa2c47a4bb953220ae1f70d5, type: 3}
     - {fileID: -493072718044666344, guid: 1335474caa2c47a4bb953220ae1f70d5, type: 3}
+    - {fileID: -6857766879603167485, guid: 1335474caa2c47a4bb953220ae1f70d5, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 4808508992745512001, guid: 1335474caa2c47a4bb953220ae1f70d5,
         type: 3}
@@ -983,8 +999,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1978000100}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.01894027, y: 0.85011, z: -1.8013784}
+  m_LocalRotation: {x: 0.13006474, y: 0.088966936, z: -0.01171869, w: 0.9874365}
+  m_LocalPosition: {x: -0.32635978, y: 1.3680029, z: -1.602146}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1004,11 +1020,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   castShadowObject: {fileID: 1103943704}
   sizeExtend: 0.1
-  fPlane: 10
+  fPlane: 5
   nPlane: 0.1
   camOffset: 2
   debug: 1
-  outlierDistanceMultiplier: 4
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

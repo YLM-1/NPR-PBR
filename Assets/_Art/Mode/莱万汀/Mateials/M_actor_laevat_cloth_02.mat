@@ -159,7 +159,7 @@ Material:
     - _Mode: 0
     - _NormalStrength: 1
     - _OcclusionStrength: 1
-    - _OutLineOffset: 0.316
+    - _OutLineOffset: 0.201
     - _OutLineWidth: 0.03
     - _OutlineFarScale: 0.6
     - _OutlineWidth: 0.2

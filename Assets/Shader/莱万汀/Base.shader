@@ -354,7 +354,7 @@ Shader "Unlit/Base"
 
                 float toonMask = lerp(1.0, rampColor.a, saturate(_ShadowStrength));
                 float3 brdfDiffuse  = lerp(brdfDiffuse_Dark,brdfDiffuse_Light,toonMask)*rampColor.rgb;
-                float3 baseDiffuseLighting = brdfDiffuse * INV_PI * NdotL* light.color;
+                float3 baseDiffuseLighting = brdfDiffuse * INV_PI * NdotL* light.color * perObjectShadow;
 
                 // ----------------------- direct specular start ----------------------
                 //计算F0 = m*F + (1-m)*F
@@ -371,7 +371,7 @@ Shader "Unlit/Base"
                 float3 numerator = d * g * f;
                 float denominator = max(4 * NdotV * NdotL, 0.001);
 
-                float3 baseSpecularLighting = numerator / denominator * light.color.rgb;
+                float3 baseSpecularLighting = numerator / denominator * light.color.rgb * perObjectShadow;
 
                 float3 directLighting = baseDiffuseLighting + baseSpecularLighting;
 
@@ -399,7 +399,7 @@ Shader "Unlit/Base"
                                                    light.shadowAttenuation,ao,rimMask,_RimColor.rgb);
                 //return float4(rimMask.xxx,1);
                 float3 finalColor = directLighting + indirectLighting + rimColor + emissiveColor + effectsColor;
-                return float4(1,1,1, 1);
+                return float4(finalColor, 1);
             }
             ENDHLSL
         }

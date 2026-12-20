@@ -340,7 +340,7 @@ Shader "Unlit/Face"
                 float3 NdotLDiffuseColor = lerp(albedoColor_Dark,albedoColor_Light,lambertMask)*rampColor.rgb;
                 float3 diffuseColor = lerp(sdfDiffuseColor, NdotLDiffuseColor,0.4);
 
-                float3 baseDiffuseLighting = diffuseColor * light.color ;
+                float3 baseDiffuseLighting = diffuseColor * light.color * perObjectShadow ;
                 //return float4(diffuseColor,1);
 
                 //Rim + Specular
@@ -355,10 +355,10 @@ Shader "Unlit/Face"
                 specularMask = specularMask *halfFaceMask*fresnelMask*saturate(sdf_dot) + lipMask*2;
 
                 //return float4(specularMask.xxx,1);
-                float3 specularColor = specularMask * _SpecularColor.rgb * light.color;
+                float3 specularColor = specularMask * _SpecularColor.rgb * light.color * perObjectShadow;
 
                 float3 finalColor = baseDiffuseLighting + specularColor;
-                return float4(1,1,1, 1);
+                return float4(finalColor, 1);
             }
             ENDHLSL
         }

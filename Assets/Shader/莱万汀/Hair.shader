@@ -360,7 +360,7 @@ Shader "Unlit/Hair"
                 perObjectShadow = lerp(1.0, perObjectShadow, saturate(_ShadowStrength));
                 float toonMask = lerp(1.0, rampColor.a, saturate(_ShadowStrength));
                 float3 diffuseColor = lerp(lerp(albedoColor_Dark,albedoColor_Light,toonMask)*rampColor.rgb,upLightColor,upNdotL);
-                float3 baseDiffuseLighting = diffuseColor * light.color;
+                float3 baseDiffuseLighting = diffuseColor * light.color * perObjectShadow;
                 //return float4(baseDiffuseLighting,1);
 
                 // ----------------------- direct specular start ----------------------
@@ -408,7 +408,7 @@ Shader "Unlit/Hair"
                                                         perObjectShadow, 1.0, combinedRimMask, _RimColor.rgb);
                 float3 color = saturate((baseDiffuseLighting + baseSpecularLighting + indirectDiffuseLighting + indirectSpecularLighting + rimColor) * ao);
                 //color = saturate((baseDiffuseLighting + baseSpecularLighting + indirectDiffuseLighting + indirectSpecularLighting) *ao);
-                return float4(1,1,1,1);
+                return float4(color,1);
             }
             ENDHLSL
         }

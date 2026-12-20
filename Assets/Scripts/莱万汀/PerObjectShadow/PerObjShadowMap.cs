@@ -15,120 +15,7 @@ namespace PerObjectShadowUtil
 
     public class PerObjShadowMap : ScriptableRendererFeature
     {
-        private CustomRenderPass m_ScriptablePass;
-        [Space(20)]
-        public PerObjShadowMapResolution resolution = PerObjShadowMapResolution.High;
-        class CustomRenderPass : ScriptableRenderPass
-        {
-            private RTHandle m_shadowMapRT;
-            private ProfilingSampler m_ProfilingSampler;
-            private ShaderTagId m_ShaderTagId;
-            private PerObjectShadowCamera m_PerObjectShadowCameraCam;
-
-            private int m_Resolution;
-            private float m_DepthBias;
-            private float m_SlopeBias;
-            private bool m_EnablePCF;
-
-            public CustomRenderPass()
-            {
-                m_ProfilingSampler = new ProfilingSampler("PerObjShadow");
-                m_ShaderTagId = new ShaderTagId("PerObjShadowCaster");
-            }
-
-            public void Setup(int resolution, float depthBias, float slopeBias, float angularDiameter, bool enablePCF)
-            {
-                m_Resolution = resolution;
-                m_DepthBias = depthBias;
-                m_SlopeBias = slopeBias;
-                m_EnablePCF = enablePCF;
-            }
-
-            public override void Configure(CommandBuffer cmd, RenderTextureDescriptor cameraTextureDescriptor)
-            {
-                if (m_PerObjectShadowCameraCam == null)
-                {
-                    m_PerObjectShadowCameraCam = GameObject.FindObjectOfType<PerObjectShadowCamera>();
-                    if (m_PerObjectShadowCameraCam == null)
-                    {
-                        Debug.LogError("Can't Find Per-Object Shadow Camera!");
-                        return;
-                    }
-                    else
-                    {
-                        m_PerObjectShadowCameraCam.InitPerObjShadowCamera();
-                    }
-                }
-
-                if (m_PerObjectShadowCameraCam != null)
-                {
-                    m_PerObjectShadowCameraCam.UpdatePerObjShadowCamera();
-                }
-
-                RenderTextureDescriptor rtDesc = new RenderTextureDescriptor(m_Resolution, m_Resolution, GraphicsFormat.None, GraphicsFormat.D16_UNorm);
-
-                // Point 过滤：PCF 是逐纹素手写 Tent 采样，走原始深度比较，不能对深度本身做双线性插值
-                RenderingUtils.ReAllocateIfNeeded(ref m_shadowMapRT, rtDesc, filterMode: FilterMode.Point, wrapMode: TextureWrapMode.Clamp, isShadowMap: true, name: "_PerObjShadowMap");
-
-                ConfigureTarget(m_shadowMapRT);
-                ConfigureClear(ClearFlag.All, Color.black);
-            }
-
-            public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
-            {
-                if (m_PerObjectShadowCameraCam == null || m_shadowMapRT == null)
-                    return;
-
-                CommandBuffer cmd = CommandBufferPool.Get();
-                using (new ProfilingScope(cmd, m_ProfilingSampler))
-                {
-                    context.ExecuteCommandBuffer(cmd);
-                    cmd.Clear();
-
-                    Matrix4x4 vp = PerObjectShadowMatrix.projMatrix *PerObjectShadowMatrix.viewMatrix;
-
-                    cmd.SetGlobalMatrix("_PerObjM_VP", vp);
-                    context.ExecuteCommandBuffer(cmd);
-                    cmd.Clear();
-
-                    FilteringSettings filteringSettings = new FilteringSettings(RenderQueueRange.all);
-                    DrawingSettings drawingSettings = CreateDrawingSettings(m_ShaderTagId, ref renderingData, SortingCriteria.CommonOpaque);
-
-                    context.DrawRenderers(renderingData.cullResults, ref drawingSettings, ref filteringSettings);
-                    context.ExecuteCommandBuffer(cmd);
-                    cmd.Clear();
-                    cmd.SetGlobalMatrix("_PerObjM_V", PerObjectShadowMatrix.viewMatrix);
-                    cmd.SetGlobalMatrix("_PerObjM_P", PerObjectShadowMatrix.projMatrix);
-
-                    if (m_EnablePCF)
-                    {
-                        cmd.EnableShaderKeyword("PER_OBJECT_SOFT_SHADOW");
-                    }
-                    else
-                    {
-                        cmd.DisableShaderKeyword("PER_OBJECT_SOFT_SHADOW");
-                    }
-
-                    cmd.SetGlobalFloat("_PerObjShadowDepthBias", m_DepthBias);
-                    cmd.SetGlobalFloat("_PerObjShadowSlopeBias", m_SlopeBias);
-                    cmd.SetGlobalTexture("_PerObjShadowMap", m_shadowMapRT);
-                    cmd.SetGlobalVector("_PerObjShadowMap_TexelSize",
-                        new Vector4(1f / m_Resolution, 1f / m_Resolution, m_Resolution, m_Resolution));
-
-                    // 设置回默认的矩阵
-                    cmd.SetViewProjectionMatrices(renderingData.cameraData.GetViewMatrix(), renderingData.cameraData.GetProjectionMatrix());
-                }
-                context.ExecuteCommandBuffer(cmd);
-                cmd.Clear();
-                CommandBufferPool.Release(cmd);
-            }
-
-            public void Dispose()
-            {
-                m_shadowMapRT?.Release();
-                m_shadowMapRT = null;
-            }
-        }
+        private CustomRenderPass pass;
 
         public float depthBias = 0.002f;
         // 掠射角额外深度偏移（反向Z NDC 深度）：NdotL 越小加得越多，
@@ -140,28 +27,138 @@ namespace PerObjectShadowUtil
         /// <inheritdoc/>
         public override void Create()
         {
-            if (m_ScriptablePass == null)
+            if (pass == null)
             {
-                m_ScriptablePass = new CustomRenderPass();
+                pass = new CustomRenderPass();
             }
 
-            m_ScriptablePass.Setup((int)resolution, depthBias, slopeBias, angularDiameter, PCF);
-            m_ScriptablePass.renderPassEvent = RenderPassEvent.BeforeRenderingOpaques;
+            pass.Setup((int)resolution, depthBias, slopeBias, angularDiameter, PCF);
+            pass.renderPassEvent = RenderPassEvent.BeforeRenderingOpaques;
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
-            if (m_ScriptablePass == null)
+            if (pass == null)
                 return;
 
-            m_ScriptablePass.Setup((int)resolution, depthBias, slopeBias, angularDiameter, PCF);
-            renderer.EnqueuePass(m_ScriptablePass);
+            pass.Setup((int)resolution, depthBias, slopeBias, angularDiameter, PCF);
+            renderer.EnqueuePass(pass);
         }
 
         protected override void Dispose(bool disposing)
         {
             base.Dispose(disposing);
-            m_ScriptablePass?.Dispose();
+            pass?.Dispose();
         }
+        [Space(20)]
+        public PerObjShadowMapResolution resolution = PerObjShadowMapResolution.High;
+        class CustomRenderPass : ScriptableRenderPass
+        {
+            private RTHandle shadowMapRT;
+            private ProfilingSampler profilingSampler;
+            private ShaderTagId shaderTagId;
+            private PerObjectShadowCamera perObjectShadowCameraCam;
+
+            private int resolution;
+            private float depthBias;
+            private float lopeBias;
+            private bool enablePCF;
+
+            public CustomRenderPass()
+            {
+                profilingSampler = new ProfilingSampler("PerObjShadow");
+                shaderTagId = new ShaderTagId("PerObjShadowCaster");
+            }
+
+            public void Setup(int resolution, float depthBias, float slopeBias, float angularDiameter, bool enablePCF)
+            {
+                this.resolution = resolution;
+                this.depthBias = depthBias;
+                lopeBias = slopeBias;
+                this.enablePCF = enablePCF;
+            }
+
+            public override void Configure(CommandBuffer cmd, RenderTextureDescriptor cameraTextureDescriptor)
+            {
+                if (perObjectShadowCameraCam == null)
+                {
+                    perObjectShadowCameraCam = GameObject.FindObjectOfType<PerObjectShadowCamera>();
+                    perObjectShadowCameraCam.FindShadowRenders();
+                }
+                if (perObjectShadowCameraCam != null)
+                {
+                    perObjectShadowCameraCam.UpdatePerObjShadowCamera();
+                }
+
+                RenderTextureDescriptor rtDesc = new RenderTextureDescriptor(resolution, resolution, GraphicsFormat.None, GraphicsFormat.D16_UNorm);
+
+                // Point 过滤：PCF 是逐纹素手写 Tent 采样，走原始深度比较，不能对深度本身做双线性插值
+                RenderingUtils.ReAllocateIfNeeded(ref shadowMapRT, rtDesc, filterMode: FilterMode.Point, wrapMode: TextureWrapMode.Clamp, isShadowMap: true, name: "_PerObjShadowMap");
+                
+                ConfigureTarget(shadowMapRT);
+                ConfigureClear(ClearFlag.All, Color.black);
+            }
+
+            public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
+            {
+                if (perObjectShadowCameraCam == null || shadowMapRT == null)
+                    return;
+
+                CommandBuffer cmd = CommandBufferPool.Get();
+                using (new ProfilingScope(cmd, profilingSampler))
+                {
+                    // context.ExecuteCommandBuffer(cmd);
+                    // cmd.Clear();
+
+                    Matrix4x4 vp = PerObjectShadowMatrix.projMatrix *PerObjectShadowMatrix.viewMatrix;
+
+                    cmd.SetGlobalMatrix("_PerObjM_VP", vp);
+                    context.ExecuteCommandBuffer(cmd);
+                    cmd.Clear();
+
+                    FilteringSettings filteringSettings = new FilteringSettings(RenderQueueRange.all);
+                    //DrawingSettings drawingSettings = CreateDrawingSettings(shaderTagId, ref renderingData, SortingCriteria.CommonOpaque);
+                    SortingSettings sortingSettings = new SortingSettings(Camera.main)
+                    {
+                        criteria = SortingCriteria.CommonOpaque
+                    };
+                    DrawingSettings drawingSettings = new DrawingSettings(shaderTagId,sortingSettings);
+
+                    //从已有的 CullingResults 中筛选 Renderer，并使用指定的 Shader Pass 将它们绘制到当前设置的渲染目标上。
+                    context.DrawRenderers(renderingData.cullResults, ref drawingSettings, ref filteringSettings);
+                    context.ExecuteCommandBuffer(cmd);
+                    cmd.Clear();
+                    cmd.SetGlobalMatrix("_PerObjM_V", PerObjectShadowMatrix.viewMatrix);
+                    cmd.SetGlobalMatrix("_PerObjM_P", PerObjectShadowMatrix.projMatrix);
+
+                    if (enablePCF)
+                    {
+                        cmd.EnableShaderKeyword("PER_OBJECT_SOFT_SHADOW");
+                    }
+                    else
+                    {
+                        cmd.DisableShaderKeyword("PER_OBJECT_SOFT_SHADOW");
+                    }
+
+                    cmd.SetGlobalFloat("_PerObjShadowDepthBias", depthBias);
+                    cmd.SetGlobalFloat("_PerObjShadowSlopeBias", lopeBias);
+                    cmd.SetGlobalTexture("_PerObjShadowMap", shadowMapRT);
+                    cmd.SetGlobalVector("_PerObjShadowMap_TexelSize",new Vector4(1f / resolution, 1f / resolution, resolution, resolution));
+
+                    // 设置回默认的矩阵
+                    cmd.SetViewProjectionMatrices(renderingData.cameraData.GetViewMatrix(), renderingData.cameraData.GetProjectionMatrix());
+                }
+                context.ExecuteCommandBuffer(cmd);
+                cmd.Clear();
+                CommandBufferPool.Release(cmd);
+            }
+
+            public void Dispose()
+            {
+                shadowMapRT?.Release();
+                shadowMapRT = null;
+            }
+        }
+
     }
 }
