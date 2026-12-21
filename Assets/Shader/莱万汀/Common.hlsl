@@ -7,6 +7,35 @@ SAMPLER(sampler_SpecularRefineMap);
 TEXTURE2D(_CameraDepthTexture);
 SAMPLER(sampler_CameraDepthTexture);
 
+// 描边平滑法线解码：支持两种 uv3/uv4 数据布局
+// uv4.y < 0.5：旧数据，uv3.xy = 对象空间法线 XY，uv4.x = Z
+// uv4.y > 0.5：新数据，uv3.xy/uv4.x = 切线空间平滑法线 XYZ，使用蒙皮后的 T/B/N 重建
+float3 DecodeOutlineSmoothNormal(float3 normalOS,float4 tangentOS,float2 packedXY,float2 packedZ)
+{
+    float3 packed = float3(packedXY, packedZ.x);
+    float packedLenSq = dot(packed, packed);
+
+    if (packedZ.y < 0.5)
+    {
+        return packedLenSq > 1e-8? packed * rsqrt(packedLenSq): normalize(normalOS);
+    }
+
+    float3 T = tangentOS.xyz;
+    float tangentLenSq = dot(T, T);
+    if (tangentLenSq < 1e-8 || abs(tangentOS.w) < 0.5)
+    {
+        return packedLenSq > 1e-8? packed * rsqrt(packedLenSq) : normalize(normalOS);
+    }
+
+    T *= rsqrt(tangentLenSq);
+    float3 N = normalize(normalOS);
+    float3 B = cross(N, T) * tangentOS.w * GetOddNegativeScale();
+
+    float3 smoothNormalOS = packed.x * T + packed.y * B + packed.z * N;
+    float smoothLenSq = dot(smoothNormalOS, smoothNormalOS);
+    return smoothLenSq > 1e-8? smoothNormalOS * rsqrt(smoothLenSq): N;
+}
+
 float3 ApplyLut2D(TEXTURE2D_PARAM(_LutMap, sampler_LutMap), float3 originalColor, int lutSize)
 {
     float3 color = saturate(originalColor);

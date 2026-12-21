@@ -171,7 +171,7 @@ Material:
     - _Mode: 0
     - _NormalStrength: 1
     - _OcclusionStrength: 1
-    - _OutLineOffset: 0.163
+    - _OutLineOffset: 0.1
     - _OutLineWidth: 0.03
     - _OutlineFarScale: 0.6
     - _OutlineWidth: 0.5
@@ -204,6 +204,8 @@ Material:
     - _EffectsColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 6.0628657, g: 6.0628657, b: 6.0628657, a: 1}
     - _EnvColor: {r: 1, g: 1, b: 1, a: 0}
+    - _OutLineCenterWS: {r: 0, g: 0, b: 0, a: 1}
+    - _OutLineColor: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _RimColor: {r: 6.3022914, g: 7.924575, b: 10.277585, a: 1}
     - _RimLightDir: {r: 1, g: 0, b: 0, a: 0}

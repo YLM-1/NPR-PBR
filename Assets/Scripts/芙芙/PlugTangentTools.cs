@@ -44,16 +44,62 @@ public class PlugTangentTools
 
         Vector3[] smoothNormals = CalculateSmoothNormals(mesh);
 
+        Vector3[] normals = mesh.normals;
+        Vector4[] tangents = mesh.tangents;
+        int vertexCount = mesh.vertexCount;
+        bool hasValidTangents = tangents != null && tangents.Length == vertexCount
+                                && normals != null && normals.Length == vertexCount;
+
         // 注意：Unity 的 mesh.uv2 对应 TEXCOORD1（被 _EffectsMap 使用），
         // mesh.uv3 对应 TEXCOORD2，mesh.uv4 对应 TEXCOORD3。
-        int vertexCount = mesh.vertexCount;
+        // uv3.xy + uv4.x 存切线空间平滑法线 XYZ，uv4.y = 1 标记为切线空间数据；
+        // 数据缺失时回退保存对象空间法线 XYZ，uv4.y = 0。
         var uv3 = new Vector2[vertexCount];
         var uv4 = new Vector2[vertexCount];
+        int fallbackCount = 0;
+
         for (var j = 0; j < vertexCount; j++)
         {
-            Vector3 n = smoothNormals[j];
-            uv3[j] = new Vector2(n.x, n.y);
-            uv4[j] = new Vector2(n.z, 0f);
+            Vector3 smoothNormal = smoothNormals[j];
+            bool wrote = false;
+
+            if (hasValidTangents)
+            {
+                Vector4 tangent = tangents[j];
+                Vector3 T = new Vector3(tangent.x, tangent.y, tangent.z);
+                if (T.sqrMagnitude > 1e-12f && Mathf.Abs(tangent.w) > 0.5f)
+                {
+                    T.Normalize();
+                    Vector3 N = normals[j].sqrMagnitude > 1e-12f ? normals[j].normalized : Vector3.up;
+                    Vector3 B = Vector3.Cross(N, T).normalized * Mathf.Sign(tangent.w);
+
+                    //因为平滑法线烘焙一次后要能跟着骨骼蒙皮变形走，而切线空间相当于每个顶点自带的一套“局部坐标系”。
+                    Vector3 tangentSpace = new Vector3(
+                        Vector3.Dot(smoothNormal, T),
+                        Vector3.Dot(smoothNormal, B),
+                        Vector3.Dot(smoothNormal, N));
+
+                    if (tangentSpace.sqrMagnitude > 1e-12f)
+                    {
+                        tangentSpace.Normalize();
+                        uv3[j] = new Vector2(tangentSpace.x, tangentSpace.y);
+                        uv4[j] = new Vector2(tangentSpace.z, 1f);
+                        wrote = true;
+                    }
+                }
+            }
+
+            if (!wrote)
+            {
+                uv3[j] = new Vector2(smoothNormal.x, smoothNormal.y);
+                uv4[j] = new Vector2(smoothNormal.z, 0f);
+                fallbackCount++;
+            }
+        }
+
+        if (fallbackCount > 0)
+        {
+            Debug.LogWarning($"[PlugTangentTools] {mesh.name}: {fallbackCount}/{vertexCount} vertices 缺少有效切线，已回退为对象空间法线数据");
         }
 
         mesh.uv3 = uv3;

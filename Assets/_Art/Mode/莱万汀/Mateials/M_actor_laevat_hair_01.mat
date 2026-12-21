@@ -182,7 +182,7 @@ Material:
     - _Mode: 0
     - _NormalStrength: 1
     - _OcclusionStrength: 1
-    - _OutLineOffset: 0.415
+    - _OutLineOffset: 0.02
     - _OutLineWidth: 0.02
     - _Parallax: 0.02
     - _QueueOffset: 0
@@ -215,6 +215,7 @@ Material:
     - _EnvColor: {r: 1.9119493, g: 0.16233501, b: 0.16233501, a: 1}
     - _HairLineColor: {r: 1, g: 0.81446534, b: 0.81446534, a: 1}
     - _InsideSpecularColor: {r: 3.030334, g: 0, b: 0.20625296, a: 0.039215688}
+    - _OutLineColor: {r: 0.5471698, g: 0.5471698, b: 0.5471698, a: 1}
     - _OuterSpecularColor: {r: 0.8901961, g: 0.84313726, b: 1, a: 0}
     - _RimColor: {r: 2, g: 1.2641507, b: 1.2641507, a: 1}
     - _RimLightDir: {r: 1, g: 0, b: 0, a: 0}

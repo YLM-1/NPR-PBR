@@ -83,11 +83,10 @@ namespace PerObjectShadowUtil
                 if (perObjectShadowCameraCam == null)
                 {
                     perObjectShadowCameraCam = GameObject.FindObjectOfType<PerObjectShadowCamera>();
-                    perObjectShadowCameraCam.FindShadowRenders();
-                }
-                if (perObjectShadowCameraCam != null)
-                {
-                    perObjectShadowCameraCam.UpdatePerObjShadowCamera();
+                    if (perObjectShadowCameraCam != null)
+                    {
+                        perObjectShadowCameraCam.FindShadowRenders();
+                    }
                 }
 
                 RenderTextureDescriptor rtDesc = new RenderTextureDescriptor(resolution, resolution, GraphicsFormat.None, GraphicsFormat.D16_UNorm);
@@ -103,6 +102,8 @@ namespace PerObjectShadowUtil
             {
                 if (perObjectShadowCameraCam == null || shadowMapRT == null)
                     return;
+
+                perObjectShadowCameraCam.UpdatePerObjShadowCamera(renderingData.cameraData.camera);
 
                 CommandBuffer cmd = CommandBufferPool.Get();
                 using (new ProfilingScope(cmd, profilingSampler))
@@ -130,6 +131,7 @@ namespace PerObjectShadowUtil
                     cmd.Clear();
                     cmd.SetGlobalMatrix("_PerObjM_V", PerObjectShadowMatrix.viewMatrix);
                     cmd.SetGlobalMatrix("_PerObjM_P", PerObjectShadowMatrix.projMatrix);
+                    cmd.SetGlobalVector("_PerObjShadowLightDir", -perObjectShadowCameraCam.transform.forward);
 
                     if (enablePCF)
                     {

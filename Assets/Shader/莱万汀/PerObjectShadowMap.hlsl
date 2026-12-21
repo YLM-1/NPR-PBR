@@ -3,6 +3,7 @@
 sampler2D _PerObjShadowMap;
 float4 _PerObjShadowMap_TexelSize;
 float4x4 _PerObjM_VP;
+float4 _PerObjShadowLightDir;
 float _PerObjShadowDepthBias;
 float _PerObjShadowSlopeBias;
 
@@ -97,7 +98,7 @@ float GetPerObjectShadow(float3 posWS, float3 normalWS)
 
     float2 shadowUV = ConvertShadowUV(ndcPos.xy * 0.5 + 0.5);
 
-    float NdotL = saturate(dot(normalize(normalWS), _MainLightPosition.xyz));
+    float NdotL = saturate(dot(normalize(normalWS), normalize(_PerObjShadowLightDir.xyz)));
     float slopeExtraBias = _PerObjShadowSlopeBias * (1.0 - NdotL);
     float receiverNdcDepth = ApplySlopeExtraBias(ndcPos.z, slopeExtraBias);
 

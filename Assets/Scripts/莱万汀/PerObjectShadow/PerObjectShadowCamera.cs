@@ -23,6 +23,10 @@ namespace PerObjectShadowUtil
         public float camOffset = 2;
         public bool debug = true;
 
+        public bool followCamera = true;
+        [Range(-90f, 90f)] public float minPitch = 30f;
+        [Range(-90f, 90f)] public float maxPitch = 35f;
+
         private float scale = 1f;
         private static string s_lastDiag;
 
@@ -32,7 +36,7 @@ namespace PerObjectShadowUtil
             shadowRenderers = castShadowObject.GetComponentsInChildren<Renderer>();
         }
 
-        public void UpdatePerObjShadowCamera()
+        public void UpdatePerObjShadowCamera(Camera renderCamera = null)
         {
             if (mainDirLight == null || shadowRenderers == null || shadowRenderers.Length == 0)
             {
@@ -40,12 +44,33 @@ namespace PerObjectShadowUtil
                 return;
             }
 
-            transform.forward = mainDirLight.transform.forward;
+            if (followCamera)
+            {
+                Camera camera = renderCamera != null ? renderCamera : Camera.main;
+                if (camera != null)
+                {
+                    Vector3 cameraEuler = camera.transform.eulerAngles;
+
+                    float pitch = cameraEuler.x;
+                    if (pitch > 180f) pitch -= 360f;
+                    pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+
+                    transform.rotation = Quaternion.Euler(pitch, cameraEuler.y, cameraEuler.z);
+                }
+                else
+                {
+                    transform.forward = mainDirLight.transform.forward;
+                }
+            }
+            else
+            {
+                transform.forward = mainDirLight.transform.forward;
+            }
 
             // 先用当前旋转算角色包围盒与光空间尺寸（相机位置不影响光空间 extents）
             CalcObjBoundsInLightSpace();
 
-            //scale = Mathf.Max(objsBounds.size.y / 1.8f, 1e-3f);
+            scale = Mathf.Max(objsBounds.size.y / 1.8f, 1e-3f);
 
             transform.position = objsBounds.center - transform.forward * (camOffset * scale);
 
@@ -138,7 +163,9 @@ namespace PerObjectShadowUtil
             PerObjectShadowMatrix.viewMatrix = viewMatrix;
 
             // 计算得到一个透视矩阵
-            var orthoMatrix = Matrix4x4.Ortho(-size, size, -size, size, nPlane, fPlane);
+            float effectiveNear = nPlane * scale;
+            float effectiveFar = fPlane * scale;
+            var orthoMatrix = Matrix4x4.Ortho(-size, size, -size, size, effectiveNear, effectiveFar);
             PerObjectShadowMatrix.projMatrix = GL.GetGPUProjectionMatrix(orthoMatrix, true);
         }
 

@@ -45,6 +45,7 @@ Shader "Unlit/Face"
         _SSSRange("sss范围",Range(0,1)) = 1
 
         [Space]
+        _OutLineColor("描边颜色",Color) = (1,1,1,1)
         _OutLineOffset("描边宽度",Range(0,1)) = 0.1
     }
     SubShader
@@ -56,105 +57,6 @@ Shader "Unlit/Face"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Common.hlsl"
         ENDHLSL
-        Pass
-        {
-            Name "OutLine"
-            Tags {"LightMode" = "SRPDefaultUnlit"}
-
-            Cull Off
-            ZWrite On
-            ZTest LEqual
-
-            HLSLPROGRAM
-            #pragma vertex edgeVertex
-            #pragma fragment edgeFrag
-
-            struct edgedata
-            {
-                float4 vertex : POSITION;
-                float3 normalOS : NORMAL;
-                float2 packedXY : TEXCOORD2; // mesh.uv3
-                float2 packedZ : TEXCOORD3;  // mesh.uv4
-            };
-
-            struct edgev2f
-            {
-                float4 vertex : SV_POSITION;
-            };
-
-            CBUFFER_START(UnityPerMaterial)
-            float4 _AlbedoColor;
-            float _AlbedoStrength;
-            float _AlbedoDarkStrength;
-            float _AlbedoDarkSaturation;
-            float _ApplyLutEnable;
-            float _LutStrength;
-            float _RampStrength;
-            float _RimOffset;
-            float _RimSoftness;
-            float4 _RimLightDir;
-            float _FresnelRimOffset;
-            float _FresnelRimPower;
-            float _FresnelRimIntensity;
-            float _DepthRimOffset;
-            float _DepthRimLerp;
-            float _DepthRimIntensity;
-            float4 _RimColor;
-            float _SSSRange;
-            float4 _SSSColor;
-            float _SDFSoftness;
-            float _SpecularIntensity;
-            float4 _SpecularColor;
-            float _ShadowStrength;
-            float _OutLineOffset;
-            CBUFFER_END
-
-            edgev2f edgeVertex (edgedata v)
-            {
-                edgev2f o;
-
-                float3 packed = float3(v.packedXY, v.packedZ.x);
-                float lenSq = dot(packed, packed);
-                float3 smoothNormalOS = lenSq > 1e-8 ? packed * rsqrt(lenSq) : normalize(v.normalOS);
-
-                float3 positionWS = TransformObjectToWorld(v.vertex.xyz);
-                float3 positionVS = TransformWorldToView(positionWS);
-                float4 positionCS = TransformWViewToHClip(positionVS);
-
-                float3 normalWS = normalize(TransformObjectToWorldNormal(smoothNormalOS));
-                float3 normalVS = normalize(TransformWorldToViewDir(normalWS));
-
-                // 把 _OutLineOffset * 0.01 的 NDC 宽度换算成当前深度下的视空间宽度
-                float widthVS = (_OutLineOffset * 0.01) * positionCS.w / UNITY_MATRIX_P[1][1];
-
-                // 将法线投影到屏幕平面；法线几乎正对相机时，用屏幕径向方向兜底
-                float2 normalDir = normalVS.xy;
-                float normalDirLen = length(normalDir);
-
-                float2 radialDir = positionVS.xy;
-                float radialDirLen = length(radialDir);
-                radialDir = radialDirLen > 1e-5 ? radialDir / radialDirLen : float2(0, 1);
-                normalDir = normalDirLen > 1e-5 ? normalDir / normalDirLen : radialDir;
-
-                float normalBlend = smoothstep(0.05, 0.35, normalDirLen);
-                float2 outlineDir = normalize(lerp(radialDir, normalDir, normalBlend) + 1e-6);
-
-                float3 offsetVS;
-                offsetVS.xy = outlineDir * widthVS;
-                offsetVS.z = abs(normalVS.z) * widthVS + widthVS * 4.0;
-
-                positionVS += offsetVS;
-                o.vertex = TransformWViewToHClip(positionVS);
-
-                return o;
-            }
-
-            float4 edgeFrag(edgev2f i) : SV_Target
-            {
-                return float4(0, 0, 0, 1);
-            }
-            ENDHLSL
-        }
         Pass
         {
             Name "Base" 
@@ -215,6 +117,7 @@ Shader "Unlit/Face"
             float4 _SpecularColor;
             float _ShadowStrength;
             float _OutLineOffset;
+            float4 _OutLineColor;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);
@@ -362,6 +265,99 @@ Shader "Unlit/Face"
             }
             ENDHLSL
         }
+        Pass
+        {
+            Name "OutLine"
+            Tags {"LightMode" = "SRPDefaultUnlit"}
+
+            Cull Front
+            ZWrite On
+            ZTest LEqual
+
+            HLSLPROGRAM
+            #pragma vertex edgeVertex
+            #pragma fragment edgeFrag
+
+            struct edgedata
+            {
+                float4 vertex : POSITION;
+                float2 uv : TEXCOORD0;
+                float3 normalOS : NORMAL;
+                float4 tangentOS : TANGENT;
+                float2 packedXY : TEXCOORD2; // mesh.uv3
+                float2 packedZ : TEXCOORD3;  // mesh.uv4
+            };
+
+            struct edgev2f
+            {
+                float4 vertex : SV_POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            TEXTURE2D(_BaseMap);
+            SAMPLER(sampler_BaseMap);
+
+            CBUFFER_START(UnityPerMaterial)
+            float4 _AlbedoColor;
+            float _AlbedoStrength;
+            float _AlbedoDarkStrength;
+            float _AlbedoDarkSaturation;
+            float _ApplyLutEnable;
+            float _LutStrength;
+            float _RampStrength;
+            float _RimOffset;
+            float _RimSoftness;
+            float4 _RimLightDir;
+            float _FresnelRimOffset;
+            float _FresnelRimPower;
+            float _FresnelRimIntensity;
+            float _DepthRimOffset;
+            float _DepthRimLerp;
+            float _DepthRimIntensity;
+            float4 _RimColor;
+            float _SSSRange;
+            float4 _SSSColor;
+            float _SDFSoftness;
+            float _SpecularIntensity;
+            float4 _SpecularColor;
+            float _ShadowStrength;
+            float _OutLineOffset;
+            float4 _OutLineColor;
+            CBUFFER_END
+
+            edgev2f edgeVertex (edgedata v)
+            {
+                edgev2f o;
+
+                float3 smoothNormalOS = DecodeOutlineSmoothNormal(v.normalOS, v.tangentOS, v.packedXY, v.packedZ);
+
+                float3 positionWS = TransformObjectToWorld(v.vertex.xyz);
+                float3 positionVS = TransformWorldToView(positionWS);
+                float4 positionCS = TransformWViewToHClip(positionVS);
+
+                // 切线空间平滑法线 -> 视图空间 -> 裁剪空间屏幕方向
+                float3 smoothNormalVS = mul((float3x3)UNITY_MATRIX_IT_MV, smoothNormalOS);
+                float2 clipNormal2D = mul((float2x3)UNITY_MATRIX_P, smoothNormalVS);
+                float2 normal2D = normalize(clipNormal2D + 1e-6);
+
+                float aspectRatio = _ScreenParams.x / _ScreenParams.y;
+                normal2D.x /= aspectRatio;
+
+                float widthNDC = _OutLineOffset * 0.02;
+                positionCS.xy += normal2D * widthNDC * positionCS.w;
+
+                o.uv = v.uv;
+                o.vertex = positionCS;
+                return o;
+            }
+
+            float4 edgeFrag(edgev2f i) : SV_Target
+            {
+                float3 baseColor = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _AlbedoColor.rgb;
+                return float4(baseColor * _OutLineColor.rgb, 1);
+            }
+            ENDHLSL
+        }
 
         Pass
         {
@@ -399,6 +395,7 @@ Shader "Unlit/Face"
             float4 _SpecularColor;
             float _ShadowStrength;
             float _OutLineOffset;
+            float4 _OutLineColor;
             CBUFFER_END
 
             struct DepthNormalsAttributes
