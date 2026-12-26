@@ -152,13 +152,16 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0.14142135
     - _GlossyReflections: 1
+    - _LaevBaked: 0
+    - _LaevPixels: 1.25
+    - _LaevPush: 0.001
     - _LutStrength: 1
     - _Metallic: 0
     - _MetallicStrength: 1
     - _Mode: 0
     - _NormalStrength: 1
     - _OcclusionStrength: 1
-    - _OutLineOffset: 0.1
+    - _OutLineOffset: 0.097
     - _OutLineWidth: 0.03
     - _OutlineFarScale: 0.6
     - _OutlineWidth: 0.2
@@ -183,6 +186,7 @@ Material:
     - _Surface: 0
     - _UVSec: 0
     - _WorkflowMode: 1
+    - _ZBias: 0.0001
     - _ZWrite: 1
     m_Colors:
     - _AlbedoColor: {r: 0.9946661, g: 0.78930813, b: 1, a: 1}
@@ -191,6 +195,7 @@ Material:
     - _EffectsColor: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _EnvColor: {r: 1, g: 1, b: 1, a: 0}
+    - _LaevInk: {r: 0.059999965, g: 0.025, b: 0.035, a: 1}
     - _OutLineCenterWS: {r: 0, g: 0, b: 0, a: 1}
     - _OutLineColor: {r: 0.509434, g: 0.509434, b: 0.509434, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}

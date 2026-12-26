@@ -26,6 +26,7 @@ Shader "Unlit/Eye"
         [Space]
         _OutLineColor("描边颜色",Color) = (1,1,1,1)
         _OutLineOffset("描边宽度",Range(0,1)) = 0.1
+        _ZBias("描边深度偏移", Range(0,0.001)) = 0.0001
     }
     SubShader
     {
@@ -77,6 +78,7 @@ Shader "Unlit/Eye"
             float _RefMatCapIntensity;
             float4 _RefMatCapColor;
             float _OutLineOffset;
+            float _ZBias;
             float4 _OutLineColor;
             CBUFFER_END
 
@@ -166,7 +168,7 @@ Shader "Unlit/Eye"
         Pass
         {
             Name "OutLine"
-            Tags {"LightMode" = "SRPDefaultUnlit"}
+            Tags {"LightMode" = "LaevCharacterOutline"}
 
             Cull Front
             ZWrite On
@@ -204,6 +206,7 @@ Shader "Unlit/Eye"
             float _RefMatCapIntensity;
             float4 _RefMatCapColor;
             float _OutLineOffset;
+            float _ZBias;
             float4 _OutLineColor;
             CBUFFER_END
 
@@ -220,13 +223,19 @@ Shader "Unlit/Eye"
                 // 切线空间平滑法线 -> 视图空间 -> 裁剪空间屏幕方向
                 float3 smoothNormalVS = mul((float3x3)UNITY_MATRIX_IT_MV, smoothNormalOS);
                 float2 clipNormal2D = mul((float2x3)UNITY_MATRIX_P, smoothNormalVS);
-                float2 normal2D = normalize(clipNormal2D + 1e-6);
+                float2 normal2D = normalize(clipNormal2D);
 
-                float aspectRatio = _ScreenParams.x / _ScreenParams.y;
+                float2 screen = GetScaledScreenParams().xy;
+                float aspectRatio = abs(screen.x / screen.y);
                 normal2D.x /= aspectRatio;
 
                 float widthNDC = _OutLineOffset * 0.02;
                 positionCS.xy += normal2D * widthNDC * positionCS.w;
+                #if UNITY_REVERSED_Z
+                    positionCS.z -= _ZBias;
+                #else
+                    positionCS.z += _ZBias;
+                #endif
 
                 o.uv = v.uv;
                 o.vertex = positionCS;
@@ -262,6 +271,7 @@ Shader "Unlit/Eye"
             float _RefMatCapIntensity;
             float4 _RefMatCapColor;
             float _OutLineOffset;
+            float _ZBias;
             float4 _OutLineColor;
             CBUFFER_END
 

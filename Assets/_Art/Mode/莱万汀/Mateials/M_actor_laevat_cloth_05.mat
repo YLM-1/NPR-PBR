@@ -153,6 +153,9 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0.14142135
     - _GlossyReflections: 1
+    - _LaevBaked: 0
+    - _LaevPixels: 1.25
+    - _LaevPush: 0.001
     - _LutStrength: 1
     - _Metallic: 0
     - _MetallicStrength: 1
@@ -184,6 +187,7 @@ Material:
     - _Surface: 0
     - _UVSec: 0
     - _WorkflowMode: 1
+    - _ZBias: 0.0001
     - _ZWrite: 1
     m_Colors:
     - _AlbedoColor: {r: 1, g: 1, b: 1, a: 1}
@@ -192,6 +196,7 @@ Material:
     - _EffectsColor: {r: 2.1095588, g: 0.034490753, b: 0, a: 1}
     - _EmissionColor: {r: 8, g: 8, b: 8, a: 1}
     - _EnvColor: {r: 1, g: 1, b: 1, a: 0}
+    - _LaevInk: {r: 0.059999965, g: 0.025, b: 0.035, a: 1}
     - _OutLineCenterWS: {r: 0, g: 0, b: 0, a: 1}
     - _OutLineColor: {r: 0.54088044, g: 0.54088044, b: 0.54088044, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
